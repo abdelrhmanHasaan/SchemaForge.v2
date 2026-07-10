@@ -1,0 +1,141 @@
+--- src/components/Header.tsx
++++ src/components/Header.tsx
+@@ -11,28 +11,28 @@
+   };
+ 
+   return (
+-    <header className="h-14 bg-[var(--bg-elevated)] border-b border-[var(--surface-border)] flex items-center justify-between px-4 z-20 relative shadow-sm">
++    <header className="h-16 bg-[var(--bg-elevated)] border-b border-[var(--surface-border)] flex items-center justify-between px-6 z-20 relative shadow-md">
+       <div className="flex items-center space-x-4">
+         <div className="flex items-center space-x-2">
+           <Database className="w-5 h-5 text-[var(--accent-blue)]" />
+-          <h1 className="font-bold text-[var(--text-primary)] tracking-tight">SchemaForge</h1>
++          <h1 className="font-serif italic font-bold text-[var(--text-primary)] text-xl tracking-wide">SchemaForge</h1>
+         </div>
+         
+         {isConnected && (
+           <div className="flex items-center space-x-2 border-l border-[var(--surface-border)] pl-4">
+             <div className="w-2 h-2 rounded-full bg-[var(--accent-green)] animate-pulse" />
+-            <span className="text-xs font-mono text-[var(--text-muted)]">
++            <span className="text-sm font-mono text-[var(--text-muted)] tracking-wider">
+               {connectionConfig?.user}@{connectionConfig?.host}:{connectionConfig?.port}/{connectionConfig?.database}
+             </span>
+             
+-            <div className="ml-4 flex items-center bg-[var(--bg-primary)] rounded border border-[var(--surface-border)] overflow-hidden">
++            <div className="ml-6 flex items-center bg-[var(--bg-primary)] rounded-md border border-[var(--surface-border)] overflow-hidden shadow-sm">
+               <button 
+                 onClick={() => setViewMode("erd")}
+-                className={`px-3 py-1 text-xs font-medium transition-colors ${viewMode === "erd" ? "bg-[var(--surface-border)] text-[var(--text-primary)]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`}
++                className={`px-4 py-1.5 text-xs font-medium uppercase tracking-wider transition-all duration-200 ${viewMode === "erd" ? "bg-[var(--surface-border)] text-[var(--text-primary)] shadow-inner" : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"}`}
+               >
+                 ERD Canvas
+               </button>
+               <button 
+                 onClick={() => setViewMode("query")}
+-                className={`px-3 py-1 text-xs font-medium transition-colors ${viewMode === "query" ? "bg-[var(--surface-border)] text-[var(--text-primary)]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`}
++                className={`px-4 py-1.5 text-xs font-medium uppercase tracking-wider border-l border-[var(--surface-border)] transition-all duration-200 ${viewMode === "query" ? "bg-[var(--surface-border)] text-[var(--text-primary)] shadow-inner" : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"}`}
+               >
+                 Query Editor
+               </button>
+               <button 
+                 onClick={() => setViewMode("code")}
+-                className={`px-3 py-1 text-xs font-medium transition-colors ${viewMode === "code" ? "bg-[var(--surface-border)] text-[var(--text-primary)]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"}`}
++                className={`px-4 py-1.5 text-xs font-medium uppercase tracking-wider border-l border-[var(--surface-border)] transition-all duration-200 ${viewMode === "code" ? "bg-[var(--surface-border)] text-[var(--text-primary)] shadow-inner" : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"}`}
+               >
+                 Code View
+               </button>
+             </div>
+           </div>
+         )}
+       </div>
+ 
+       <div className="flex items-center space-x-3">
+         {isConnected && (
+           <>
+             <div className="relative mr-2">
+               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
+               <input 
+                 type="text" 
+                 placeholder="Search tables..." 
+-                className="bg-[var(--bg-primary)] border border-[var(--surface-border)] rounded px-3 py-1 pl-9 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-blue)] w-48"
++                className="bg-[var(--bg-primary)] border border-[var(--surface-border)] font-mono rounded-sm px-3 py-1.5 pl-9 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--text-primary)] transition-colors w-56 shadow-inner"
+               />
+             </div>
+             
+             <button 
+               onClick={() => setDeployModalOpen(true)}
+-              className="flex items-center space-x-1 bg-[var(--accent-green)]/10 hover:bg-[var(--accent-green)]/20 border border-[var(--accent-green)]/30 text-[var(--accent-green)] text-xs font-medium py-1.5 px-3 rounded transition-colors"
++              className="flex items-center space-x-1 bg-[var(--bg-primary)] hover:bg-[var(--accent-green)]/20 border border-[var(--surface-border)] text-[var(--accent-green)] text-xs font-mono uppercase tracking-wider font-bold py-1.5 px-3 rounded-sm transition-all shadow-sm"
+             >
+               <Server className="w-3 h-3" />
+               <span>Deploy</span>
+             </button>
+             
+             <button 
+               onClick={() => setSqlImportOpen(true)}
+-              className="flex items-center space-x-1 bg-[var(--bg-primary)] hover:bg-[var(--bg-hover)] border border-[var(--surface-border)] text-[var(--text-primary)] text-xs font-medium py-1.5 px-3 rounded transition-colors"
++              className="flex items-center space-x-1 bg-[var(--bg-primary)] hover:bg-[var(--bg-hover)] border border-[var(--surface-border)] text-[var(--text-primary)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-all shadow-sm"
+             >
+               <Code2 className="w-3 h-3" />
+               <span>Import SQL</span>
+             </button>
++            
+             <button 
+               onClick={() => setTableWizardOpen(true)}
+-              className="flex items-center space-x-1 bg-[var(--bg-primary)] hover:bg-[var(--bg-hover)] border border-[var(--surface-border)] text-[var(--text-primary)] text-xs font-medium py-1.5 px-3 rounded transition-colors"
++              className="flex items-center space-x-1 bg-[var(--bg-primary)] hover:bg-[var(--bg-hover)] border border-[var(--surface-border)] text-[var(--text-primary)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-all shadow-sm"
+             >
+               <Plus className="w-3 h-3" />
+               <span>New Table</span>
+             </button>
+             
+             <button 
+               onClick={toggleHistorySidebar}
+-              className="flex items-center space-x-1 bg-[var(--accent-blue)]/10 hover:bg-[var(--accent-blue)]/20 border border-[var(--accent-blue)]/30 text-[var(--accent-blue)] text-xs font-medium py-1.5 px-3 rounded transition-colors"
++              className="flex items-center space-x-1 bg-[var(--bg-primary)] hover:bg-[var(--bg-hover)] border border-[var(--surface-border)] text-[var(--accent-blue)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-all shadow-sm"
+             >
+               <History className="w-3 h-3" />
+               <span>History</span>
+             </button>
+             
+             <button 
+               onClick={toggleAIPanel}
+-              className="flex items-center space-x-1 bg-[var(--accent-purple)]/10 hover:bg-[var(--accent-purple)]/20 border border-[var(--accent-purple)]/30 text-[var(--accent-purple)] text-xs font-medium py-1.5 px-3 rounded transition-colors"
++              className="flex items-center space-x-1 bg-[var(--bg-primary)] hover:bg-[var(--bg-hover)] border border-[var(--surface-border)] text-[var(--accent-purple)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-all shadow-sm"
+             >
+               <Sparkles className="w-3 h-3" />
+               <span>AI Assistant</span>
+             </button>
+             
+             <button 
+               onClick={() => setSettingsOpen(true)}
+-              className="flex items-center space-x-1 bg-transparent hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-medium py-1.5 px-3 rounded transition-colors"
++              className="flex items-center space-x-1 bg-transparent hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-colors"
+             >
+               <Settings className="w-3 h-3" />
+               <span>Settings</span>
+             </button>
+             
+             <button 
+               onClick={handleDisconnect}
+-              className="flex items-center space-x-1 bg-transparent hover:bg-[var(--accent-red)]/10 text-[var(--text-muted)] hover:text-[var(--accent-red)] text-xs font-medium py-1.5 px-3 rounded transition-colors"
++              className="flex items-center space-x-1 bg-transparent hover:bg-[var(--accent-red)]/10 text-[var(--text-muted)] hover:text-[var(--accent-red)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-colors"
+             >
+               <LogOut className="w-3 h-3" />
+               <span>Disconnect</span>
+             </button>
+           </>
+         )}
+         {!isConnected && (
+           <button 
+             onClick={() => setSettingsOpen(true)}
+-            className="flex items-center space-x-1 bg-transparent hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-medium py-1.5 px-3 rounded transition-colors"
++            className="flex items-center space-x-1 bg-transparent hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-colors"
+           >
+             <Settings className="w-3 h-3" />
+             <span>Settings</span>
+           </button>
+         )}
+       </div>
+     </header>
+   );

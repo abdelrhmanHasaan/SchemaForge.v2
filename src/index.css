@@ -1,0 +1,81 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Playfair Display", ui-serif, Georgia, serif;
+}
+
+@layer base {
+  :root {
+    --bg-primary: hsl(225, 25%, 8%);
+    --bg-secondary: hsl(225, 20%, 12%);
+    --bg-tertiary: hsl(225, 18%, 16%);
+    --bg-elevated: hsl(225, 15%, 20%);
+    --bg-hover: hsl(225, 15%, 22%);
+
+    --surface-glass: hsla(225, 20%, 15%, 0.8);
+    --surface-border: hsla(225, 20%, 30%, 0.5);
+
+    --text-primary: hsl(225, 15%, 95%);
+    --text-secondary: hsl(225, 10%, 65%);
+    --text-muted: hsl(225, 10%, 45%);
+    --text-inverse: hsl(225, 25%, 8%);
+
+    --accent-blue: hsl(220, 90%, 60%);
+    --accent-blue-hover: hsl(220, 90%, 65%);
+    --accent-blue-glow: hsla(220, 90%, 60%, 0.3);
+
+    --accent-green: hsl(145, 70%, 50%);
+    --accent-yellow: hsl(45, 90%, 55%);
+    --accent-red: hsl(0, 75%, 55%);
+    --accent-purple: hsl(270, 70%, 60%);
+    --accent-orange: hsl(25, 90%, 55%);
+  }
+
+  .light-mode {
+    --bg-primary: hsl(0, 0%, 98%);
+    --bg-secondary: hsl(0, 0%, 94%);
+    --bg-tertiary: hsl(0, 0%, 90%);
+    --bg-elevated: hsl(0, 0%, 100%);
+    --bg-hover: hsl(0, 0%, 92%);
+
+    --surface-glass: hsla(0, 0%, 100%, 0.8);
+    --surface-border: hsla(0, 0%, 80%, 0.5);
+
+    --text-primary: hsl(225, 25%, 8%);
+    --text-secondary: hsl(225, 10%, 35%);
+    --text-muted: hsl(225, 10%, 50%);
+    --text-inverse: hsl(0, 0%, 100%);
+
+    --accent-blue: hsl(220, 90%, 55%);
+    --accent-blue-hover: hsl(220, 90%, 50%);
+    --accent-blue-glow: hsla(220, 90%, 55%, 0.2);
+
+    --accent-green: hsl(145, 70%, 45%);
+    --accent-yellow: hsl(45, 90%, 45%);
+    --accent-red: hsl(0, 75%, 50%);
+    --accent-purple: hsl(270, 70%, 55%);
+    --accent-orange: hsl(25, 90%, 50%);
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    margin: 0;
+    padding: 0;
+    overflow: hidden; /* App-like feel */
+  }
+}
+
+.glass-panel {
+  background-color: var(--surface-glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--surface-border);
+}
+
+.react-flow__node {
+  border-radius: 8px;
+}
+
