@@ -15,6 +15,8 @@ import { AIPanel } from "./components/AIPanel.tsx";
 import { TableWizard } from "./components/TableWizard.tsx";
 import { QueryEditor } from "./components/QueryEditor.tsx";
 import { CodeView } from "./components/CodeView.tsx";
+import { introspectDbSchema } from "./lib/api.ts";
+import { toast } from "sonner";
 import { SqlImportModal } from "./components/SqlImportModal.tsx";
 import { SettingsModal } from "./components/SettingsModal.tsx";
 import { DeployModal } from "./components/DeployModal.tsx";
@@ -22,7 +24,34 @@ import { RelationshipModal } from "./components/RelationshipModal.tsx";
 import { HistorySidebar } from "./components/HistorySidebar.tsx";
 
 export default function App() {
-  const { isConnected, viewMode, theme } = useAppStore();
+  const { isConnected, viewMode, theme, connectionConfig, setTables } = useAppStore();
+
+
+  useEffect(() => {
+    const handleRefresh = async () => {
+      if (isConnected && connectionConfig) {
+        toast.info("Refreshing schema...");
+        try {
+          const result = await introspectDbSchema(connectionConfig);
+          if (result.success) {
+            setTables(result.tables, "AI Refreshed Schema");
+            toast.success("Schema refreshed successfully");
+          } else {
+            toast.error("Failed to refresh schema");
+          }
+        } catch (e) {
+          toast.error("Error refreshing schema");
+        }
+      } else {
+        toast.info("Mock refresh (no DB connected)");
+      }
+    };
+    
+    window.addEventListener('ai_refresh_erd', handleRefresh);
+    return () => {
+      window.removeEventListener('ai_refresh_erd', handleRefresh);
+    };
+  }, [isConnected, connectionConfig, setTables]);
 
   useEffect(() => {
     const applyTheme = () => {
@@ -60,7 +89,17 @@ export default function App() {
         
         <main className="flex-1 relative">
           {isConnected ? (
-            viewMode === "erd" ? <ERDCanvas /> : viewMode === "query" ? <QueryEditor /> : <CodeView />
+            <>
+              <div className="w-full h-full" style={{ display: viewMode === "erd" ? 'block' : 'none' }}>
+                <ERDCanvas />
+              </div>
+              <div className="w-full h-full" style={{ display: viewMode === "query" ? 'block' : 'none' }}>
+                <QueryEditor />
+              </div>
+              <div className="w-full h-full" style={{ display: viewMode === "code" ? 'block' : 'none' }}>
+                <CodeView />
+              </div>
+            </>
           ) : (
             <div className="w-full h-full flex items-center justify-center bg-[var(--bg-primary)]">
               <div className="text-center space-y-4">

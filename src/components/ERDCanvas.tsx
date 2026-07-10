@@ -11,7 +11,8 @@ import {
   Position,
   useNodesState,
   useEdgesState,
-  BackgroundVariant
+  BackgroundVariant,
+  useReactFlow
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useAppStore } from "../store/appStore.ts";
@@ -57,6 +58,34 @@ const TableNode = ({ data }: { data: any }) => {
 const nodeTypes = {
   tableNode: TableNode,
 };
+
+
+function ERDEvents({ nodes }: { nodes: any[] }) {
+  const { fitView, zoomTo, setCenter } = useReactFlow();
+
+  React.useEffect(() => {
+    const handleZoom = (e: any) => zoomTo(e.detail);
+    const handleCenter = () => fitView();
+    const handleSelect = (e: any) => {
+      const node = nodes.find((n: any) => n.id === e.detail);
+      if (node) {
+        setCenter(node.position.x, node.position.y, { zoom: 1.5, duration: 800 });
+      }
+    };
+    
+    window.addEventListener('ai_zoom_canvas', handleZoom);
+    window.addEventListener('ai_center_canvas', handleCenter);
+    window.addEventListener('ai_select_node', handleSelect);
+    
+    return () => {
+      window.removeEventListener('ai_zoom_canvas', handleZoom);
+      window.removeEventListener('ai_center_canvas', handleCenter);
+      window.removeEventListener('ai_select_node', handleSelect);
+    };
+  }, [fitView, zoomTo, setCenter, nodes]);
+
+  return null;
+}
 
 export function ERDCanvas() {
   const { tables } = useAppStore();
@@ -219,6 +248,7 @@ export function ERDCanvas() {
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={2} color="var(--surface-border)" />
         <Controls className="!bg-[var(--bg-elevated)] !border-[var(--surface-border)] !text-[var(--text-primary)]" />
+        <ERDEvents nodes={nodes} />
         <MiniMap 
           nodeColor="var(--surface-border)" 
           maskColor="rgba(0,0,0,0.5)" 

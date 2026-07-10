@@ -289,7 +289,7 @@ async function startServer() {
 
   app.post("/api/ai/chat", async (req, res) => {
     try {
-      let { prompt, tables, apiKey, provider = "gemini", baseUrl, messages, model } = req.body;
+      let { prompt, tables, apiKey, provider = "gemini", baseUrl, messages, model, appState } = req.body;
       
       const key = apiKey || process.env.GEMINI_API_KEY;
       if (!key) {
@@ -302,6 +302,9 @@ You have complete awareness of the user's entire project and all application fea
 ## Global Application Awareness
 Current database schema context:
 ${JSON.stringify(tables, null, 2)}
+Current application state context:
+${JSON.stringify(appState || {}, null, 2)}
+
 
 ## Database Intelligence & Intelligent Suggestions
 You automatically analyze the schema to identify missing primary/foreign keys, incorrect relationships, circular references, duplicate columns, poor naming conventions, missing/redundant indexes, data type mismatches, normalization issues, performance bottlenecks, and security concerns.
@@ -327,14 +330,23 @@ If you need to perform actions, append a JSON array at the very end of your resp
 [BACKTICKS]
 
 Available Actions:
-1. create_table: { name: string, columns: [{ name, type, nullable, isPrimaryKey, isUnique, default, isIndex, foreignKey }] }
-2. modify_table: { name: string, columns: [...] }
+1. create_table: { name: string, columns: [{ name, type, nullable, isPrimaryKey, isUnique, default, isIndex }] }
+2. alter_table: { name: string, columns: [...] }
 3. rename_table: { oldName: string, newName: string }
-4. delete_table: { name: string }
+4. drop_table: { name: string }
 5. execute_sql: { sql: string }
-6. open_modal: { modal: string } // 'settings', 'tableWizard', 'sqlImport', 'deploy'
-7. change_view_mode: { mode: string } // 'erd', 'query', 'code'
-8. write_file: { path: string, content: string }
+6. create_relationship: { sourceTable: string, columnName: string, foreignTableName: string, foreignColumnName: string }
+7. navigate: { view: string } // 'erd', 'query', 'code'
+8. focus_editor: {}
+9. select_node: { tableName: string }
+10. zoom_canvas: { zoom: number }
+11. center_canvas: {}
+12. refresh_schema: {}
+13. apply_migration: {}
+14. open_drawer: {}
+15. open_modal: { modal: string } // 'settings', 'tableWizard', 'sqlImport', 'deploy'
+16. close_drawer: {}
+17. clear_conversation: {}
 
 CAPABILITY NOTICE - FULL POSTGRESQL SUPPORT:
 - You support any PostgreSQL data type (UUID, JSONB, ENUM, composite, arrays, etc).

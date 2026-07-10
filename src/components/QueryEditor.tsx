@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Play, Save, AlignLeft } from "lucide-react";
 import { useResolvedTheme } from "../hooks/useResolvedTheme.ts";
 import { format } from "sql-formatter";
@@ -18,6 +18,30 @@ export function QueryEditor() {
 
   
   
+  
+  useEffect(() => {
+    const handleExecute = (e: any) => {
+      if (e.detail && typeof e.detail === 'string') {
+        setSql(e.detail);
+      }
+      setTimeout(handleRunQuery, 100);
+    };
+    
+    const handleFocus = () => {
+      if (editorRef) {
+        editorRef.focus();
+      }
+    };
+
+    window.addEventListener('ai_execute_sql', handleExecute);
+    window.addEventListener('ai_focus_editor', handleFocus);
+    
+    return () => {
+      window.removeEventListener('ai_execute_sql', handleExecute);
+      window.removeEventListener('ai_focus_editor', handleFocus);
+    };
+  }, [sql, editorRef, connectionConfig]);
+
   const handleFormat = () => {
     try {
       const formatted = format(sql, { language: 'postgresql' });
