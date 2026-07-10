@@ -153,15 +153,18 @@ async function startServer() {
     const { config, sql } = req.body;
     let pool: pkg.Pool | null = null;
     try {
-      pool = new Pool({
-        host: config.host,
-        port: parseInt(config.port, 10),
-        user: config.user,
-        password: config.password,
-        database: config.database,
-        ssl: config.ssl ? { rejectUnauthorized: false } : undefined,
-        connectionTimeoutMillis: 10000,
-      });
+      const poolConfig = config.connectionString 
+        ? { connectionString: config.connectionString, ssl: { rejectUnauthorized: false } }
+        : {
+            host: config.host || "localhost",
+            port: parseInt(config.port || "5432", 10),
+            database: config.database,
+            user: config.user,
+            password: config.password,
+            ssl: config.ssl && config.ssl !== "disable" ? { rejectUnauthorized: false } : undefined,
+            connectionTimeoutMillis: 10000,
+          };
+      pool = new Pool(poolConfig);
       const client = await pool.connect();
       try {
         await client.query("BEGIN");

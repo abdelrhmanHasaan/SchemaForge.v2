@@ -13,6 +13,11 @@ export function DeployModal() {
   const sql = useMemo(() => generateSchemaSql(tables), [tables]);
 
   const handleDeploy = async () => {
+    if (!connectionConfig) {
+      toast.error("You must be connected to a database to deploy schemas.");
+      return;
+    }
+    
     if (!sql.trim()) {
       toast.error("No schema to deploy");
       return;

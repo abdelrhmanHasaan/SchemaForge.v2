@@ -4,7 +4,7 @@ export function generateSchemaSql(tables: SchemaTable[]): string {
   let sql = "";
 
   tables.forEach(table => {
-    sql += `CREATE TABLE "${table.name}" (\n`;
+    sql += `CREATE TABLE IF NOT EXISTS "${table.name}" (\n`;
     const colDefs = table.columns.map(col => {
       let def = `  "${col.name}" ${col.type}`;
       if (!col.nullable) def += " NOT NULL";
@@ -19,7 +19,7 @@ export function generateSchemaSql(tables: SchemaTable[]): string {
     // Indexes
     table.columns.forEach(col => {
       if (col.isIndex) {
-        sql += `CREATE INDEX "idx_${table.name}_${col.name}" ON "${table.name}" ("${col.name}");\n`;
+        sql += `CREATE INDEX IF NOT EXISTS "idx_${table.name}_${col.name}" ON "${table.name}" ("${col.name}");\n`;
       }
     });
 
