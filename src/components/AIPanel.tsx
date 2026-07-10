@@ -317,7 +317,6 @@ export function AIPanel() {
         }
       }
 
-      // After streaming finishes, check if there's a JSON block with actions
       const actionMatch = fullText.match(/\`\`\`json\s*(\[[\s\S]*?\])\s*\`\`\`/);
       if (actionMatch) {
         try {
@@ -325,6 +324,11 @@ export function AIPanel() {
           // remove the JSON block from the visible text
           const cleanText = fullText.replace(/\`\`\`json\s*\[[\s\S]*?\]\s*\`\`\`/, '').trim();
           updateMessage(msgId, { content: cleanText, toolCalls: actions.length > 0 ? actions : undefined });
+          
+          // Auto-apply actions as requested by user
+          if (actions && actions.length > 0) {
+            applyAllActions(actions, msgId);
+          }
         } catch(e) {
           console.error("Failed to parse actions", e);
         }
