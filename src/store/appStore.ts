@@ -72,7 +72,12 @@ interface AppState {
 
 export const useAppStore = create<AppState>((set, get) => ({
   isConnected: false,
-  connectionConfig: null,
+  connectionConfig: (() => {
+    try {
+      const cached = localStorage.getItem("dbConnectionConfig");
+      return cached ? JSON.parse(cached) : null;
+    } catch { return null; }
+  })(),
   tables: [],
   history: [],
   isAIPanelOpen: false,
@@ -90,7 +95,14 @@ export const useAppStore = create<AppState>((set, get) => ({
   aiBaseUrl: localStorage.getItem("aiBaseUrl") || "",
   theme: (localStorage.getItem("theme") as "light" | "dark" | "system") || "system",
   
-  setConnected: (status, config) => set({ isConnected: status, connectionConfig: config }),
+  setConnected: (status, config) => {
+    if (config) {
+      localStorage.setItem("dbConnectionConfig", JSON.stringify(config));
+    } else {
+      localStorage.removeItem("dbConnectionConfig");
+    }
+    set({ isConnected: status, connectionConfig: config });
+  },
   setTables: (tables, description = "Update tables") => {
     set((state) => {
       const newHistory = [

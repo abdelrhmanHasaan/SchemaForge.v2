@@ -6,15 +6,18 @@ import { toast } from "sonner";
 import { Database, Loader2 } from "lucide-react";
 
 export function ConnectionModal() {
-  const { setConnected, setTables } = useAppStore();
-  const [connectionType, setConnectionType] = useState<"standard" | "string">("standard");
+  const { setConnected, setTables, connectionConfig: cachedConfig } = useAppStore();
+  
+  // Restore cached connection type and config from localStorage
+  const cachedType = cachedConfig?.connectionString ? "string" : "standard";
+  const [connectionType, setConnectionType] = useState<"standard" | "string">(cachedType);
   const [config, setConfig] = useState({
-    host: "localhost",
-    port: "5432",
-    database: "",
-    user: "postgres",
-    password: "",
-    connectionString: "",
+    host: cachedConfig?.host || "localhost",
+    port: cachedConfig?.port || "5432",
+    database: cachedConfig?.database || "",
+    user: cachedConfig?.user || "postgres",
+    password: cachedConfig?.password || "",
+    connectionString: cachedConfig?.connectionString || "",
   });
   const [loading, setLoading] = useState(false);
 

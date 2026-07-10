@@ -64,7 +64,13 @@ export const useAIAgentStore = create<AIAgentState>((set, get) => ({
     nvidia: { id: "nvidia", name: "NVIDIA NIM", apiKey: localStorage.getItem("nvidia_key") || "", baseUrl: localStorage.getItem("nvidia_base") || "https://integrate.api.nvidia.com/v1" }
   },
   selectedProvider: localStorage.getItem("aiProvider") || "gemini",
-  availableModels: [],
+  availableModels: (() => {
+    try {
+      const provider = localStorage.getItem("aiProvider") || "gemini";
+      const cached = localStorage.getItem(`models_${provider}`);
+      return cached ? JSON.parse(cached) : [];
+    } catch { return []; }
+  })(),
   selectedModel: localStorage.getItem("aiModel") || "",
   isTestingConnection: false,
   connectionStatus: { status: "idle", message: "" },
@@ -85,7 +91,20 @@ export const useAIAgentStore = create<AIAgentState>((set, get) => ({
 
   setSelectedProvider: (providerId) => {
     localStorage.setItem("aiProvider", providerId);
-    set({ selectedProvider: providerId });
+    // Immediately load cached models for the new provider
+    let cachedModels: AIModel[] = [];
+    let cachedSelectedModel = "";
+    try {
+      const cached = localStorage.getItem(`models_${providerId}`);
+      if (cached) {
+        cachedModels = JSON.parse(cached);
+        const savedModel = localStorage.getItem("aiModel") || "";
+        cachedSelectedModel = cachedModels.find(m => m.id === savedModel) ? savedModel : (cachedModels[0]?.id || "");
+      }
+    } catch {}
+    set({ selectedProvider: providerId, availableModels: cachedModels, selectedModel: cachedSelectedModel });
+    // Also fetch fresh models in the background
+    setTimeout(() => get().fetchModels(), 0);
   },
 
   testConnection: async () => {
@@ -134,9 +153,13 @@ export const useAIAgentStore = create<AIAgentState>((set, get) => ({
       });
       const data = await res.json();
       if (data.success && data.models) {
+        // Cache models per provider
+        localStorage.setItem(`models_${provider.id}`, JSON.stringify(data.models));
         set({ availableModels: data.models });
-        if (data.models.length > 0 && !data.models.find((m: any) => m.id === state.selectedModel)) {
-          set({ selectedModel: data.models[0].id });
+        if (data.models.length > 0 && !data.models.find((m: any) => m.id === get().selectedModel)) {
+          const firstModelId = data.models[0].id;
+          localStorage.setItem("aiModel", firstModelId);
+          set({ selectedModel: firstModelId });
         }
       }
     } catch (e) {

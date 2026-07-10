@@ -43,10 +43,7 @@ const TYPES_GROUPS = [
     label: "Object IDs",
     options: ["oid"]
   },
-  {
-    label: "Custom",
-    options: ["enum", "composite", "domain"]
-  },
+
   {
     label: "Network",
     options: ["inet", "cidr", "macaddr"]

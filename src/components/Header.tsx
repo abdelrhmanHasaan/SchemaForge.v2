@@ -24,7 +24,12 @@ export function Header() {
           <div className="flex items-center space-x-2 hidden sm:flex border-l border-[var(--surface-border)] pl-2 lg:pl-4">
             <div className="hidden md:block w-2 h-2 rounded-full bg-[var(--accent-green)] animate-pulse" />
             <span className="hidden 2xl:inline text-sm font-mono text-[var(--text-muted)] tracking-wider">
-              {connectionConfig?.user}@{connectionConfig?.host}:{connectionConfig?.port}/{connectionConfig?.database}
+              {connectionConfig?.connectionString 
+                ? "Connected via URI"
+                : connectionConfig?.user 
+                  ? `${connectionConfig.user}@${connectionConfig.host}:${connectionConfig.port}/${connectionConfig.database}`
+                  : "Connected (Offline)"
+              }
             </span>
             
             <div className="ml-2 lg:ml-6 flex items-center bg-[var(--bg-primary)] rounded-md border border-[var(--surface-border)] overflow-hidden shadow-sm">

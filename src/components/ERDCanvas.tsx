@@ -16,20 +16,27 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useAppStore } from "../store/appStore.ts";
-import { Key, Trash2 } from "lucide-react";
+import { Key, Trash2, Table, Link2 as LinkIcon } from "lucide-react";
 import { toast } from "sonner";
 
 const TableNode = ({ data }: { data: any }) => {
-  const { setTables } = useAppStore();
+  const { setTables, tables } = useAppStore();
 
   const handleDelete = () => {
     setTables(useAppStore.getState().tables.filter(t => t.name !== data.name));
   };
 
+  // Determine which columns have FKs from this table
+  const fkColumns = new Set((data.foreignKeys || []).map((fk: any) => fk.columnName));
+
   return (
-    <div className="glass-panel text-[var(--text-primary)] min-w-[250px] font-sans text-sm rounded-lg overflow-hidden border-[var(--surface-border)] shadow-xl group">
-      <div className="bg-[var(--bg-elevated)] px-4 py-2 border-b border-[var(--surface-border)] font-bold flex justify-between items-center">
-        <span>{data.name}</span>
+    <div className="glass-panel text-[var(--text-primary)] min-w-[280px] font-sans text-sm rounded-lg overflow-hidden border-[var(--surface-border)] shadow-xl group">
+      <div className="bg-[var(--bg-elevated)] px-4 py-2.5 border-b border-[var(--surface-border)] font-bold flex justify-between items-center">
+        <div className="flex items-center space-x-2">
+          <Table className="w-4 h-4 text-[var(--accent-blue)]" />
+          <span>{data.name}</span>
+          <span className="text-[10px] font-normal text-[var(--text-muted)]">({data.columns?.length || 0})</span>
+        </div>
         <button 
           onClick={handleDelete}
           className="text-[var(--text-muted)] hover:text-[var(--accent-red)] opacity-0 group-hover:opacity-100 transition-opacity"
@@ -38,16 +45,27 @@ const TableNode = ({ data }: { data: any }) => {
         </button>
       </div>
       <div className="p-0">
-        {data.columns.map((col: any, idx: number) => (
-          <div key={col.name} className="flex items-center px-4 py-1 border-b border-[var(--surface-border)]/50 hover:bg-[var(--bg-hover)] relative group">
-            <Handle type="target" position={Position.Left} id={`t-${col.name}`} className="w-2 h-2 !bg-blue-500 opacity-0 group-hover:opacity-100" />
+        {(data.columns || []).map((col: any, idx: number) => (
+          <div key={col.name} className="flex items-center px-3 py-1.5 border-b border-[var(--surface-border)]/50 hover:bg-[var(--bg-hover)] relative group/col">
+            <Handle type="target" position={Position.Left} id={`t-${col.name}`} className="w-2 h-2 !bg-blue-500 opacity-0 group-hover/col:opacity-100" />
             <div className="w-5 flex-shrink-0 flex items-center justify-center">
               {col.isPrimaryKey && <Key className="w-3 h-3 text-[var(--accent-yellow)]" />}
+              {!col.isPrimaryKey && fkColumns.has(col.name) && <LinkIcon className="w-3 h-3 text-[var(--accent-blue)]" />}
             </div>
             <div className="flex-1 font-mono text-xs">{col.name}</div>
-            <div className="text-[var(--text-muted)] font-mono text-[10px] w-20 text-right">{col.type}</div>
-            <div className="w-6 text-center text-[10px] text-[var(--text-muted)]">{!col.nullable && "NN"}</div>
-            <Handle type="source" position={Position.Right} id={`s-${col.name}`} className="w-2 h-2 !bg-blue-500 opacity-0 group-hover:opacity-100" />
+            <div className="flex items-center space-x-1 mr-1">
+              {col.isUnique && !col.isPrimaryKey && (
+                <span className="text-[8px] font-bold px-1 py-0.5 rounded bg-[var(--accent-purple)]/15 text-[var(--accent-purple)] leading-none">UQ</span>
+              )}
+              {col.isIndex && (
+                <span className="text-[8px] font-bold px-1 py-0.5 rounded bg-[var(--accent-green)]/15 text-[var(--accent-green)] leading-none">IX</span>
+              )}
+              {!col.nullable && (
+                <span className="text-[8px] font-bold px-1 py-0.5 rounded bg-[var(--accent-red)]/15 text-[var(--accent-red)] leading-none">NN</span>
+              )}
+            </div>
+            <div className="text-[var(--text-muted)] font-mono text-[10px] w-24 text-right">{col.type}</div>
+            <Handle type="source" position={Position.Right} id={`s-${col.name}`} className="w-2 h-2 !bg-blue-500 opacity-0 group-hover/col:opacity-100" />
           </div>
         ))}
       </div>
@@ -111,9 +129,9 @@ export function ERDCanvas() {
           targetHandle: `t-${fk.foreignColumnName}`,
           type: "smoothstep",
           animated: true,
-          label: fk.constraintName,
+          label: `${fk.columnName} → ${fk.foreignColumnName}${fk.onDelete && fk.onDelete !== "NO ACTION" ? ` [DEL: ${fk.onDelete}]` : ""}`,
           labelStyle: { fill: "var(--text-muted)", fontSize: 10, fontFamily: "monospace" },
-          labelBgStyle: { fill: "var(--bg-primary)", color: "white", fillOpacity: 0.8 },
+          labelBgStyle: { fill: "var(--bg-primary)", color: "white", fillOpacity: 0.9 },
           markerEnd: {
             type: MarkerType.ArrowClosed,
             width: 15,

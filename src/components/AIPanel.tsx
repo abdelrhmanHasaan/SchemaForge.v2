@@ -39,6 +39,7 @@ export function AIPanel() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [attachedFile, setAttachedFile] = useState<{name: string, content: string} | null>(null);
   const [isExtracting, setIsExtracting] = useState(false);
+  const [appliedActionMsgIds, setAppliedActionMsgIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (scrollRef.current) {
@@ -78,43 +79,151 @@ export function AIPanel() {
   const executeAction = (action: any) => {
     switch (action.type) {
       case "create_table":
-      case "modify_table":
-        const newTables = [...useAppStore.getState().tables];
-        const idx = newTables.findIndex(t => t.name === action.payload.name);
-        const sanitizedChange = {
-          name: action.payload.name,
-          columns: action.payload.columns || [],
-          foreignKeys: action.payload.foreignKeys || []
-        };
-        if (idx >= 0) newTables[idx] = sanitizedChange;
-        else newTables.push(sanitizedChange);
-        setTables(newTables);
+      case "alter_table":
+      case "modify_table": {
+        const currentTables = [...useAppStore.getState().tables];
+        const idx = currentTables.findIndex(t => t.name === action.payload.name);
+        const columns = (action.payload.columns || []).map((col: any) => ({
+          name: col.name,
+          type: col.type || "text",
+          nullable: col.nullable ?? true,
+          default: col.default || "",
+          maxLength: col.maxLength || 0,
+          isPrimaryKey: col.isPrimaryKey || false,
+          isUnique: col.isUnique || false,
+          isIndex: col.isIndex || false,
+        }));
+        const foreignKeys = (action.payload.foreignKeys || []).map((fk: any) => ({
+          constraintName: fk.constraintName || `fk_${action.payload.name}_${fk.columnName}`,
+          columnName: fk.columnName,
+          foreignTableName: fk.foreignTableName,
+          foreignColumnName: fk.foreignColumnName,
+          onDelete: fk.onDelete || "NO ACTION",
+          onUpdate: fk.onUpdate || "NO ACTION",
+        }));
+        const tableData = { name: action.payload.name, columns, foreignKeys };
+        if (idx >= 0) currentTables[idx] = tableData;
+        else currentTables.push(tableData);
+        setTables(currentTables, `${action.type === "create_table" ? "Created" : "Modified"} table ${action.payload.name}`);
+        toast.success(`${action.type === "create_table" ? "Created" : "Modified"} table "${action.payload.name}"`);
         break;
-      case "delete_table":
-        setTables(useAppStore.getState().tables.filter(t => t.name !== action.payload.name));
+      }
+      case "rename_table": {
+        const currentTables = useAppStore.getState().tables.map(t =>
+          t.name === action.payload.oldName ? { ...t, name: action.payload.newName } : t
+        );
+        setTables(currentTables, `Renamed table ${action.payload.oldName} → ${action.payload.newName}`);
+        toast.success(`Renamed "${action.payload.oldName}" → "${action.payload.newName}"`);
         break;
-      case "change_view_mode":
-        setViewMode(action.payload.mode);
+      }
+      case "drop_table":
+      case "delete_table": {
+        setTables(
+          useAppStore.getState().tables.filter(t => t.name !== action.payload.name),
+          `Dropped table ${action.payload.name}`
+        );
+        toast.success(`Dropped table "${action.payload.name}"`);
         break;
-      case "open_modal":
+      }
+      case "create_relationship": {
+        const currentTables = [...useAppStore.getState().tables];
+        const srcIdx = currentTables.findIndex(t => t.name === action.payload.sourceTable);
+        if (srcIdx >= 0) {
+          const table = { ...currentTables[srcIdx] };
+          table.foreignKeys = [...table.foreignKeys, {
+            constraintName: `fk_${action.payload.sourceTable}_${action.payload.columnName}`,
+            columnName: action.payload.columnName,
+            foreignTableName: action.payload.foreignTableName,
+            foreignColumnName: action.payload.foreignColumnName,
+            onDelete: action.payload.onDelete || "NO ACTION",
+            onUpdate: action.payload.onUpdate || "NO ACTION",
+          }];
+          currentTables[srcIdx] = table;
+          setTables(currentTables, `Added FK on ${action.payload.sourceTable}.${action.payload.columnName}`);
+          toast.success(`Added FK: ${action.payload.sourceTable}.${action.payload.columnName} → ${action.payload.foreignTableName}`);
+        }
+        break;
+      }
+      case "navigate":
+      case "change_view_mode": {
+        setViewMode(action.payload.view || action.payload.mode);
+        break;
+      }
+      case "execute_sql": {
+        useAppStore.getState().setQuerySql(action.payload.sql);
+        useAppStore.getState().setViewMode("query");
+        toast.success("SQL loaded into Query Editor");
+        break;
+      }
+      case "open_modal": {
         if (action.payload.modal === "settings") setSettingsOpen(true);
         if (action.payload.modal === "tableWizard") setTableWizardOpen(true);
         if (action.payload.modal === "sqlImport") setSqlImportOpen(true);
         if (action.payload.modal === "deploy") setDeployModalOpen(true);
         break;
-      case "execute_sql":
-        useAppStore.getState().setQuerySql(action.payload.sql);
-        useAppStore.getState().setViewMode("query");
+      }
+      case "refresh_schema": {
+        window.dispatchEvent(new Event('ai_refresh_erd'));
         break;
-      // Other actions like execute_sql can be implemented as needed
+      }
+      case "clear_conversation": {
+        clearMessages();
+        break;
+      }
     }
   };
 
   const applyAllActions = (actions: any[], msgId: string) => {
     actions.forEach(executeAction);
-    // You would ideally want to update the specific message to mark actions as applied,
-    // but since messages are in Zustand, we would need an updateMessage action.
-    // For now, we will just execute them.
+    setAppliedActionMsgIds(prev => new Set(prev).add(msgId));
+  };
+
+  const getActionSummary = (action: any): string => {
+    switch (action.type) {
+      case "create_table":
+        return `Create table "${action.payload?.name}" with ${action.payload?.columns?.length || 0} columns`;
+      case "alter_table":
+      case "modify_table":
+        return `Modify table "${action.payload?.name}"`;
+      case "rename_table":
+        return `Rename "${action.payload?.oldName}" → "${action.payload?.newName}"`;
+      case "drop_table":
+      case "delete_table":
+        return `Drop table "${action.payload?.name}"`;
+      case "create_relationship":
+        return `FK: ${action.payload?.sourceTable}.${action.payload?.columnName} → ${action.payload?.foreignTableName}`;
+      case "execute_sql":
+        return `Execute SQL query`;
+      case "navigate":
+      case "change_view_mode":
+        return `Switch to ${action.payload?.view || action.payload?.mode} view`;
+      case "open_modal":
+        return `Open ${action.payload?.modal}`;
+      case "refresh_schema":
+        return `Refresh schema from database`;
+      case "clear_conversation":
+        return `Clear conversation`;
+      default:
+        return action.type;
+    }
+  };
+
+  const getActionIcon = (action: any): string => {
+    switch (action.type) {
+      case "create_table": return "🗃️";
+      case "alter_table":
+      case "modify_table": return "✏️";
+      case "rename_table": return "📝";
+      case "drop_table":
+      case "delete_table": return "🗑️";
+      case "create_relationship": return "🔗";
+      case "execute_sql": return "⚡";
+      case "navigate":
+      case "change_view_mode": return "🧭";
+      case "open_modal": return "📂";
+      case "refresh_schema": return "🔄";
+      default: return "⚙️";
+    }
   };
 
   
@@ -476,22 +585,79 @@ export function AIPanel() {
 
                 {msg.role === "assistant" && msg.toolCalls && msg.toolCalls.length > 0 && (
                   <div className="mt-3 pt-3 border-t border-[var(--surface-border)]">
-                    <p className="text-xs font-bold text-[var(--text-muted)] mb-2">Agent Planned Actions:</p>
-                    <div className="space-y-2">
+                    <div className="flex items-center space-x-2 mb-3">
+                      <Sparkles className="w-4 h-4 text-[var(--accent-purple)]" />
+                      <p className="text-xs font-bold text-[var(--text-primary)]">
+                        {appliedActionMsgIds.has(msg.id) ? "Actions Applied" : "Pending Approval"}
+                      </p>
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                        appliedActionMsgIds.has(msg.id)
+                          ? "bg-[var(--accent-green)]/20 text-[var(--accent-green)]"
+                          : "bg-[var(--accent-purple)]/20 text-[var(--accent-purple)]"
+                      }`}>
+                        {msg.toolCalls.length} {msg.toolCalls.length === 1 ? "action" : "actions"}
+                      </span>
+                    </div>
+                    
+                    <div className="space-y-2 mb-3">
                       {msg.toolCalls.map((action: any, idx: number) => (
-                        <div key={idx} className="bg-[var(--bg-primary)] border border-[var(--surface-border)] p-2 rounded text-xs font-mono text-[var(--text-muted)] flex items-center space-x-2">
-                          <Play className="w-3 h-3 text-[var(--accent-purple)]" />
-                          <span>{action.type}</span>
+                        <div key={idx} className={`p-2.5 rounded-lg border text-xs ${
+                          appliedActionMsgIds.has(msg.id)
+                            ? "bg-[var(--accent-green)]/5 border-[var(--accent-green)]/20"
+                            : "bg-[var(--bg-primary)] border-[var(--surface-border)]"
+                        }`}>
+                          <div className="flex items-center space-x-2">
+                            <span className="text-sm">{getActionIcon(action)}</span>
+                            <span className="font-medium text-[var(--text-primary)] flex-1 leading-tight">{getActionSummary(action)}</span>
+                            {appliedActionMsgIds.has(msg.id) && (
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent-green)] flex-shrink-0" />
+                            )}
+                          </div>
+                          {(action.type === "create_table" || action.type === "alter_table" || action.type === "modify_table") && action.payload?.columns && (
+                            <div className="mt-2 pl-6 space-y-0.5">
+                              {action.payload.columns.slice(0, 6).map((col: any, ci: number) => (
+                                <div key={ci} className="text-[var(--text-muted)] font-mono text-[10px] leading-relaxed">
+                                  {col.isPrimaryKey ? "🔑 " : "   "}{col.name} <span className="text-[var(--accent-blue)]">{col.type}</span>
+                                  {col.nullable === false ? " NOT NULL" : ""}
+                                  {col.isUnique ? " UNIQUE" : ""}
+                                </div>
+                              ))}
+                              {action.payload.columns.length > 6 && (
+                                <div className="text-[var(--text-muted)] text-[10px] pl-3">
+                                  ...and {action.payload.columns.length - 6} more columns
+                                </div>
+                              )}
+                            </div>
+                          )}
                         </div>
                       ))}
                     </div>
-                    <button
-                      onClick={() => applyAllActions(msg.toolCalls!, msg.id)}
-                      className="mt-3 w-full px-3 py-1.5 text-xs font-bold rounded flex justify-center items-center space-x-1 transition-colors bg-[var(--accent-purple)] text-[var(--text-primary)] hover:bg-opacity-80"
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      <span>Execute {msg.toolCalls.length} Actions</span>
-                    </button>
+                    
+                    {!appliedActionMsgIds.has(msg.id) ? (
+                      <div className="flex space-x-2">
+                        <button
+                          onClick={() => applyAllActions(msg.toolCalls!, msg.id)}
+                          className="flex-1 py-2 text-xs font-bold rounded-lg flex justify-center items-center space-x-1.5 transition-all bg-[var(--accent-green)] hover:brightness-110 text-white shadow-sm"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Approve & Apply{msg.toolCalls.length > 1 ? ` All (${msg.toolCalls.length})` : ""}</span>
+                        </button>
+                        <button
+                          onClick={() => {
+                            updateMessage(msg.id, { toolCalls: undefined });
+                            toast.info("Actions rejected");
+                          }}
+                          className="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--accent-red)]/30 text-[var(--accent-red)] hover:bg-[var(--accent-red)]/10 transition-all"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center space-x-1.5 text-xs text-[var(--accent-green)] font-medium">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>All actions applied successfully</span>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

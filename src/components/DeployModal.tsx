@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAppStore } from "../store/appStore.ts";
+import { generateSchemaSql } from "../lib/generateSql.ts";
 import { X, Server, Play } from "lucide-react";
 import Editor from "@monaco-editor/react";
 import { toast } from "sonner";
@@ -9,45 +10,7 @@ export function DeployModal() {
   const { isDeployModalOpen, setDeployModalOpen, tables, connectionConfig } = useAppStore();
   const [isDeploying, setIsDeploying] = useState(false);
 
-  const sql = useMemo(() => {
-    let output = "";
-    tables.forEach(table => {
-      output += `CREATE TABLE "${table.name}" (\n`;
-      const colDefs = table.columns.map((col: any) => {
-        let def = `  "${col.name}" ${col.type}`;
-        if (!col.nullable) def += " NOT NULL";
-        if (col.default) def += ` DEFAULT ${col.default}`;
-        if (col.isPrimaryKey) def += " PRIMARY KEY";
-        if (col.isUnique && !col.isPrimaryKey) def += " UNIQUE";
-        return def;
-      });
-      output += colDefs.join(",\n");
-      output += "\n);\n\n";
-
-      table.columns.forEach((col: any) => {
-        if (col.isIndex) {
-          output += `CREATE INDEX "idx_${table.name}_${col.name}" ON "${table.name}" ("${col.name}");\n`;
-        }
-      });
-    });
-
-    tables.forEach(table => {
-      table.foreignKeys.forEach((fk: any) => {
-        output += `ALTER TABLE "${table.name}"\n`;
-        output += `  ADD CONSTRAINT "${fk.constraintName}" FOREIGN KEY ("${fk.columnName}")\n`;
-        output += `  REFERENCES "${fk.foreignTableName}" ("${fk.foreignColumnName}")`;
-        if (fk.onDelete && fk.onDelete !== "NO ACTION") {
-          output += `\n  ON DELETE ${fk.onDelete}`;
-        }
-        if (fk.onUpdate && fk.onUpdate !== "NO ACTION") {
-          output += `\n  ON UPDATE ${fk.onUpdate}`;
-        }
-        output += `;\n\n`;
-      });
-    });
-
-    return output;
-  }, [tables]);
+  const sql = useMemo(() => generateSchemaSql(tables), [tables]);
 
   const handleDeploy = async () => {
     if (!sql.trim()) {

@@ -89,6 +89,34 @@ export async function introspectSchema(config: any) {
         `;
         const fkResult = await client.query(fkQuery, [row.table_name]);
 
+        // Unique constraints
+        const uqQuery = `
+          SELECT kcu.column_name
+          FROM information_schema.table_constraints tc
+          JOIN information_schema.key_column_usage kcu 
+            ON tc.constraint_name = kcu.constraint_name
+          WHERE tc.table_schema = 'public' 
+            AND tc.table_name = $1 
+            AND tc.constraint_type = 'UNIQUE';
+        `;
+        const uqResult = await client.query(uqQuery, [row.table_name]);
+        const uniqueColumns = uqResult.rows.map((r: any) => r.column_name);
+
+        // Indexes (non-PK, non-unique)
+        const ixQuery = `
+          SELECT a.attname AS column_name
+          FROM pg_index i
+          JOIN pg_class c ON c.oid = i.indrelid
+          JOIN pg_namespace n ON n.oid = c.relnamespace
+          JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = ANY(i.indkey)
+          WHERE n.nspname = 'public'
+            AND c.relname = $1
+            AND NOT i.indisprimary
+            AND NOT i.indisunique;
+        `;
+        const ixResult = await client.query(ixQuery, [row.table_name]);
+        const indexedColumns = ixResult.rows.map((r: any) => r.column_name);
+
         return {
           name: row.table_name,
           columns: columnsResult.rows.map((c: any) => ({
@@ -97,7 +125,9 @@ export async function introspectSchema(config: any) {
             nullable: c.is_nullable === "YES",
             default: c.column_default,
             maxLength: c.character_maximum_length,
-            isPrimaryKey: primaryKeys.includes(c.column_name)
+            isPrimaryKey: primaryKeys.includes(c.column_name),
+            isUnique: uniqueColumns.includes(c.column_name),
+            isIndex: indexedColumns.includes(c.column_name)
           })),
           foreignKeys: fkResult.rows.map((f: any) => ({
             constraintName: f.constraint_name,
