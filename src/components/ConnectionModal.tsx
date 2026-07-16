@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { testDbConnection, introspectDbSchema } from "../lib/api.ts";
 import { useAppStore } from "../store/appStore.ts";
 import { toast } from "sonner";
-import { Database, Loader2 } from "lucide-react";
+import { Database, Loader2, Zap } from "lucide-react";
 
 export function ConnectionModal() {
   const { setConnected, setTables, connectionConfig: cachedConfig } = useAppStore();
@@ -20,6 +20,41 @@ export function ConnectionModal() {
     connectionString: cachedConfig?.connectionString || "",
   });
   const [loading, setLoading] = useState(false);
+
+  const handleQuickConnectLocalhost = async () => {
+    setLoading(true);
+    const localhostPayload = {
+      host: "localhost",
+      port: "5432",
+      database: config.database || "postgres",
+      user: config.user || "postgres",
+      password: config.password || "",
+    };
+    // Pre-fill form so user can see what was used
+    setConfig(c => ({ ...c, host: localhostPayload.host, port: localhostPayload.port, database: localhostPayload.database, user: localhostPayload.user }));
+    setConnectionType("standard");
+    try {
+      const testResult = await testDbConnection(localhostPayload);
+      if (!testResult.success) {
+        toast.error("Quick connect failed: " + testResult.error);
+        setLoading(false);
+        return;
+      }
+      toast.success(`Connected to PostgreSQL ${testResult.version.split(" ")[1]}`);
+      const schemaResult = await introspectDbSchema(localhostPayload);
+      if (schemaResult.success) {
+        setTables(schemaResult.schema.tables);
+        setConnected(true, localhostPayload);
+        toast.success(`Introspected ${schemaResult.schema.tables.length} tables.`);
+      } else {
+        toast.error("Schema introspection failed: " + schemaResult.error);
+      }
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleConnect = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -162,6 +197,15 @@ export function ConnectionModal() {
 
           <div className="pt-4 space-y-2">
             <button
+              type="button"
+              disabled={loading}
+              onClick={handleQuickConnectLocalhost}
+              className="w-full flex items-center justify-center space-x-2 bg-[var(--accent-green)]/10 hover:bg-[var(--accent-green)]/20 border border-[var(--accent-green)]/30 text-[var(--accent-green)] font-semibold py-2.5 px-4 rounded transition-colors disabled:opacity-50"
+            >
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+              <span>Quick Start — Connect to localhost</span>
+            </button>
+            <button
               type="submit"
               disabled={loading}
               className="w-full flex items-center justify-center bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-[var(--text-primary)] font-medium py-2 px-4 rounded transition-colors disabled:opacity-50"
@@ -175,9 +219,9 @@ export function ConnectionModal() {
                 setTables([]);
                 setConnected(true, null);
               }}
-              className="w-full flex items-center justify-center bg-[var(--surface-border)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] font-medium py-2 px-4 rounded transition-colors disabled:opacity-50"
+              className="w-full flex items-center justify-center bg-transparent hover:bg-[var(--bg-hover)] text-[var(--text-muted)] text-sm font-medium py-1.5 px-4 rounded transition-colors disabled:opacity-50"
             >
-              Start without connecting (Offline ERD)
+              Start offline (no database)
             </button>
           </div>
         </form>

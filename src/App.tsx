@@ -22,6 +22,7 @@ import { SettingsModal } from "./components/SettingsModal.tsx";
 import { DeployModal } from "./components/DeployModal.tsx";
 import { RelationshipModal } from "./components/RelationshipModal.tsx";
 import { HistorySidebar } from "./components/HistorySidebar.tsx";
+import { AIBuildFab } from "./components/AIBuildFab.tsx";
 
 export default function App() {
   const { isConnected, viewMode, theme, connectionConfig, setTables } = useAppStore();
@@ -117,6 +118,7 @@ export default function App() {
         
         <AIPanel />
         <HistorySidebar />
+        <AIBuildFab />
       </div>
 
       {!isConnected && <ConnectionModal />}

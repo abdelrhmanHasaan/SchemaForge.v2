@@ -11,7 +11,7 @@ export async function testConnection(config: any) {
         database,
         user,
         password,
-        ssl: ssl && ssl !== "disable" ? { rejectUnauthorized: false } : undefined,
+        ssl: ssl && ssl !== "disable" ? { rejectUnauthorized: false } : false,
         connectionTimeoutMillis: 5000,
       };
 
@@ -38,7 +38,7 @@ export async function introspectSchema(config: any) {
         database,
         user,
         password,
-        ssl: ssl && ssl !== "disable" ? { rejectUnauthorized: false } : undefined,
+        ssl: ssl && ssl !== "disable" ? { rejectUnauthorized: false } : false,
       };
 
   const pool = new pg.Pool(poolConfig);

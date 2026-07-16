@@ -26,6 +26,12 @@ export interface Message {
   content: string;
   toolCalls?: any[];
   timestamp: number;
+  usage?: {
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
+    cost?: number;
+  };
 }
 
 interface AIAgentState {
@@ -42,6 +48,7 @@ interface AIAgentState {
   };
   messages: Message[];
   isAgentPlanning: boolean;
+  appliedActions: Set<string>; // tracks "msgId-actionIdx" keys
   
   // Actions
   setProviderKey: (providerId: string, key: string) => void;
@@ -53,6 +60,8 @@ interface AIAgentState {
   addMessage: (message: Omit<Message, "id" | "timestamp">) => string;
   updateMessage: (id: string, updates: Partial<Message>) => void;
   clearMessages: () => void;
+  markActionApplied: (key: string) => void;
+  clearAppliedActions: () => void;
 }
 
 export const useAIAgentStore = create<AIAgentState>((set, get) => ({
@@ -76,6 +85,7 @@ export const useAIAgentStore = create<AIAgentState>((set, get) => ({
   connectionStatus: { status: "idle", message: "" },
   messages: [],
   isAgentPlanning: false,
+  appliedActions: new Set<string>(),
 
   setProviderKey: (providerId, key) => set((state) => {
     const updated = { ...state.providers, [providerId]: { ...state.providers[providerId], apiKey: key } };
@@ -183,5 +193,13 @@ export const useAIAgentStore = create<AIAgentState>((set, get) => ({
     messages: state.messages.map(m => m.id === id ? { ...m, ...updates } : m)
   })),
 
-  clearMessages: () => set({ messages: [] })
+  clearMessages: () => set({ messages: [], appliedActions: new Set<string>() }),
+
+  markActionApplied: (key) => set((state) => {
+    const next = new Set(state.appliedActions);
+    next.add(key);
+    return { appliedActions: next };
+  }),
+
+  clearAppliedActions: () => set({ appliedActions: new Set<string>() })
 }));
