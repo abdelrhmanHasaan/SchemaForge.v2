@@ -1,73 +1,66 @@
 import { create } from "zustand";
-
-export interface SchemaTable {
-  name: string;
-  columns: {
-    name: string;
-    type: string;
-    nullable: boolean;
-    default: string;
-    maxLength: number;
-    isPrimaryKey: boolean;
-    isUnique?: boolean;
-    isIndex?: boolean;
-  }[];
-  foreignKeys: {
-    constraintName: string;
-    columnName: string;
-    foreignTableName: string;
-    foreignColumnName: string;
-    onDelete?: string;
-    onUpdate?: string;
-  }[];
-}
-
-export interface SchemaHistoryItem {
-  id: string;
-  timestamp: number;
-  description: string;
-  tables: SchemaTable[];
-}
+import type {
+  ConnectionConfig,
+  SchemaHistoryItem,
+  SchemaTable,
+  Theme,
+  ViewMode,
+} from "../types/schema";
 
 interface AppState {
   isConnected: boolean;
-  connectionConfig: any;
+  connectionConfig: ConnectionConfig | null;
   tables: SchemaTable[];
   history: SchemaHistoryItem[];
+
+  // UI state
   isAIPanelOpen: boolean;
   isHistorySidebarOpen: boolean;
   isTableWizardOpen: boolean;
   isSettingsOpen: boolean;
   isSqlImportOpen: boolean;
   isDeployModalOpen: boolean;
-  querySql: string;
   isRelationshipModalOpen: boolean;
   selectedRelationship: { sourceTable: string; constraintName: string } | null;
-  viewMode: "erd" | "query" | "code";
-  aiApiKey: string;
-  aiProvider: string;
-  aiBaseUrl: string;
-  theme: "light" | "dark" | "system";
-  
-  setConnected: (status: boolean, config: any) => void;
+  viewMode: ViewMode;
+  theme: Theme;
+
+  // Query editor draft
+  querySql: string;
+
+  setConnected: (status: boolean, config: ConnectionConfig | null) => void;
   setTables: (tables: SchemaTable[], description?: string) => void;
   addTable: (table: SchemaTable) => void;
   updateTable: (table: SchemaTable) => void;
+  removeTables: (names: string[]) => void;
+
   toggleAIPanel: () => void;
   toggleHistorySidebar: () => void;
   pushHistory: (description: string, tablesOverride?: SchemaTable[]) => void;
   revertToHistory: (id: string) => void;
+
   setTableWizardOpen: (isOpen: boolean) => void;
   setSettingsOpen: (isOpen: boolean) => void;
   setSqlImportOpen: (isOpen: boolean) => void;
   setDeployModalOpen: (isOpen: boolean) => void;
+  setRelationshipModalOpen: (
+    isOpen: boolean,
+    relationship?: { sourceTable: string; constraintName: string } | null,
+  ) => void;
+  setViewMode: (mode: ViewMode) => void;
+  setTheme: (theme: Theme) => void;
   setQuerySql: (sql: string) => void;
-  setRelationshipModalOpen: (isOpen: boolean, relationship?: { sourceTable: string; constraintName: string } | null) => void;
-  setViewMode: (mode: "erd" | "query" | "code") => void;
-  setAiApiKey: (key: string) => void;
-  setAiProvider: (provider: string) => void;
-  setAiBaseUrl: (url: string) => void;
-  setTheme: (theme: "light" | "dark" | "system") => void;
+}
+
+const HISTORY_LIMIT = 50;
+
+function makeHistoryEntry(description: string, tables: SchemaTable[]): SchemaHistoryItem {
+  return {
+    id: Math.random().toString(36).substring(2, 9),
+    timestamp: Date.now(),
+    description,
+    tables: JSON.parse(JSON.stringify(tables)),
+  };
 }
 
 export const useAppStore = create<AppState>((set, get) => ({
@@ -76,25 +69,25 @@ export const useAppStore = create<AppState>((set, get) => ({
     try {
       const cached = localStorage.getItem("dbConnectionConfig");
       return cached ? JSON.parse(cached) : null;
-    } catch { return null; }
+    } catch {
+      return null;
+    }
   })(),
   tables: [],
   history: [],
+
   isAIPanelOpen: false,
   isHistorySidebarOpen: false,
   isTableWizardOpen: false,
   isSettingsOpen: false,
   isSqlImportOpen: false,
   isDeployModalOpen: false,
-  querySql: "SELECT version();",
   isRelationshipModalOpen: false,
   selectedRelationship: null,
   viewMode: "erd",
-  aiApiKey: localStorage.getItem("aiApiKey") || "",
-  aiProvider: localStorage.getItem("aiProvider") || "gemini",
-  aiBaseUrl: localStorage.getItem("aiBaseUrl") || "",
-  theme: (localStorage.getItem("theme") as "light" | "dark" | "system") || "system",
-  
+  theme: (localStorage.getItem("theme") as Theme) || "system",
+  querySql: "SELECT version();",
+
   setConnected: (status, config) => {
     if (config) {
       localStorage.setItem("dbConnectionConfig", JSON.stringify(config));
@@ -103,104 +96,96 @@ export const useAppStore = create<AppState>((set, get) => ({
     }
     set({ isConnected: status, connectionConfig: config });
   },
-  setTables: (tables, description = "Update tables") => {
-    set((state) => {
-      const newHistory = [
-        {
-          id: Math.random().toString(36).substring(2, 9),
-          timestamp: Date.now(),
-          description,
-          tables: JSON.parse(JSON.stringify(tables)),
-        },
-        ...state.history,
-      ];
-      return { tables, history: newHistory };
-    });
-  },
-  addTable: (table) => {
+
+  setTables: (tables, description = "Update tables") =>
+    set((state) => ({
+      tables,
+      history: [makeHistoryEntry(description, tables), ...state.history].slice(0, HISTORY_LIMIT),
+    })),
+
+  addTable: (table) =>
     set((state) => {
       const newTables = [...state.tables, table];
-      const newHistory = [
-        {
-          id: Math.random().toString(36).substring(2, 9),
-          timestamp: Date.now(),
-          description: `Add table ${table.name}`,
-          tables: JSON.parse(JSON.stringify(newTables)),
-        },
-        ...state.history,
-      ];
-      return { tables: newTables, history: newHistory };
-    });
-  },
-  updateTable: (table) => {
+      return {
+        tables: newTables,
+        history: [
+          makeHistoryEntry(`Add table ${table.name}`, newTables),
+          ...state.history,
+        ].slice(0, HISTORY_LIMIT),
+      };
+    }),
+
+  updateTable: (table) =>
     set((state) => {
-      const newTables = state.tables.map(t => t.name === table.name ? table : t);
-      const newHistory = [
-        {
-          id: Math.random().toString(36).substring(2, 9),
-          timestamp: Date.now(),
-          description: `Update table ${table.name}`,
-          tables: JSON.parse(JSON.stringify(newTables)),
-        },
-        ...state.history,
-      ];
-      return { tables: newTables, history: newHistory };
-    });
-  },
-  toggleAIPanel: () => set((state) => ({ isAIPanelOpen: !state.isAIPanelOpen, isHistorySidebarOpen: false })),
-  toggleHistorySidebar: () => set((state) => ({ isHistorySidebarOpen: !state.isHistorySidebarOpen, isAIPanelOpen: false })),
-  pushHistory: (description, tablesOverride) => {
+      const newTables = state.tables.map((t) => (t.name === table.name ? table : t));
+      return {
+        tables: newTables,
+        history: [
+          makeHistoryEntry(`Update table ${table.name}`, newTables),
+          ...state.history,
+        ].slice(0, HISTORY_LIMIT),
+      };
+    }),
+
+  removeTables: (names) =>
+    set((state) => {
+      const nameSet = new Set(names);
+      const newTables = state.tables.filter((t) => !nameSet.has(t.name));
+      return {
+        tables: newTables,
+        history: [
+          makeHistoryEntry(`Removed ${names.length} table(s)`, newTables),
+          ...state.history,
+        ].slice(0, HISTORY_LIMIT),
+      };
+    }),
+
+  toggleAIPanel: () =>
+    set((state) => ({ isAIPanelOpen: !state.isAIPanelOpen, isHistorySidebarOpen: false })),
+  toggleHistorySidebar: () =>
+    set((state) => ({ isHistorySidebarOpen: !state.isHistorySidebarOpen, isAIPanelOpen: false })),
+
+  pushHistory: (description, tablesOverride) =>
     set((state) => ({
       history: [
-        {
-          id: Math.random().toString(36).substring(2, 9),
-          timestamp: Date.now(),
-          description,
-          tables: JSON.parse(JSON.stringify(tablesOverride || state.tables)),
-        },
+        makeHistoryEntry(description, tablesOverride || state.tables),
         ...state.history,
-      ]
-    }));
-  },
-  revertToHistory: (id) => {
+      ].slice(0, HISTORY_LIMIT),
+    })),
+
+  revertToHistory: (id) =>
     set((state) => {
-      const targetVersion = state.history.find(h => h.id === id);
-      if (!targetVersion) return state;
+      const target = state.history.find((h) => h.id === id);
+      if (!target) return state;
       return {
-        tables: JSON.parse(JSON.stringify(targetVersion.tables)),
+        tables: JSON.parse(JSON.stringify(target.tables)),
         history: [
-          {
-            id: Math.random().toString(36).substring(2, 9),
-            timestamp: Date.now(),
-            description: `Reverted to ${new Date(targetVersion.timestamp).toLocaleTimeString()}`,
-            tables: JSON.parse(JSON.stringify(targetVersion.tables)),
-          },
-          ...state.history
-        ]
+          makeHistoryEntry(
+            `Reverted to ${new Date(target.timestamp).toLocaleTimeString()}`,
+            target.tables,
+          ),
+          ...state.history,
+        ].slice(0, HISTORY_LIMIT),
       };
-    });
-  },
+    }),
+
   setTableWizardOpen: (isOpen) => set({ isTableWizardOpen: isOpen }),
   setSettingsOpen: (isOpen) => set({ isSettingsOpen: isOpen }),
   setSqlImportOpen: (isOpen) => set({ isSqlImportOpen: isOpen }),
   setDeployModalOpen: (isOpen) => set({ isDeployModalOpen: isOpen }),
   setQuerySql: (sql) => set({ querySql: sql }),
-  setRelationshipModalOpen: (isOpen, relationship = null) => set({ isRelationshipModalOpen: isOpen, selectedRelationship: relationship }),
+  setRelationshipModalOpen: (isOpen, relationship = null) =>
+    set({ isRelationshipModalOpen: isOpen, selectedRelationship: relationship }),
   setViewMode: (mode) => set({ viewMode: mode }),
-  setAiApiKey: (key) => {
-    localStorage.setItem("aiApiKey", key);
-    set({ aiApiKey: key });
-  },
-  setAiProvider: (provider) => {
-    localStorage.setItem("aiProvider", provider);
-    set({ aiProvider: provider });
-  },
-  setAiBaseUrl: (url) => {
-    localStorage.setItem("aiBaseUrl", url);
-    set({ aiBaseUrl: url });
-  },
   setTheme: (theme) => {
     localStorage.setItem("theme", theme);
     set({ theme });
   },
 }));
+
+// Convenience non-hook accessor for use outside React components
+export const appStore = {
+  get state() {
+    return useAppStore.getState();
+  },
+};

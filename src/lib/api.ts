@@ -1,41 +1,152 @@
+import type { ConnectionConfig, IntrospectResult, SchemaTable } from "../types/schema";
+
 const API_BASE = "/api";
 
-export async function testDbConnection(config: any) {
-  const res = await fetch(`${API_BASE}/connections/test`, {
+async function postJSON<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(config),
+    body: JSON.stringify(body),
   });
   return res.json();
 }
 
-export async function introspectDbSchema(config: any) {
-  const res = await fetch(`${API_BASE}/schema/introspect`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(config),
-  });
-  return res.json();
+/* ------------------------------------------------------------------ */
+/* Database                                                            */
+/* ------------------------------------------------------------------ */
+
+export function testDbConnection(config: ConnectionConfig) {
+  return postJSON<{ success: boolean; error?: string; version?: string }>(
+    "/connections/test",
+    config,
+  );
 }
 
-export async function deploySchema(config: any, sql: string) {
-  const res = await fetch(`${API_BASE}/schema/deploy`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ config, sql }),
-  });
-  return res.json();
+export function introspectDbSchema(config: ConnectionConfig): Promise<IntrospectResult> {
+  return postJSON<IntrospectResult>("/schema/introspect", config);
+}
+
+export function deploySchema(config: ConnectionConfig, sql: string) {
+  return postJSON<{ success: boolean; error?: string }>("/schema/deploy", { config, sql });
+}
+
+export function runQuery(config: ConnectionConfig | null, sql: string) {
+  return postJSON<{
+    success: boolean;
+    error?: string;
+    rows: any[];
+    command?: string;
+    rowCount?: number;
+    time?: number;
+  }>("/db/query", { config, sql });
 }
 
 /**
- * Deploy SQL to the live database, then re-introspect to sync the ERD.
- * Returns { deployResult, introspectResult }.
+ * Full deployment pipeline:
+ *   generate SQL from the draft schema → execute in a transaction on the
+ *   live DB → re-introspect so the ERD reflects reality.
  */
-export async function deployAndSync(config: any, sql: string) {
+export async function deployAndSync(
+  config: ConnectionConfig,
+  sql: string,
+): Promise<{
+  ok: boolean;
+  error?: string;
+  tables?: SchemaTable[];
+}> {
   const deployResult = await deploySchema(config, sql);
   if (!deployResult.success) {
-    return { deployResult, introspectResult: null };
+    return { ok: false, error: deployResult.error || "Deploy failed" };
   }
-  const introspectResult = await introspectDbSchema(config);
-  return { deployResult, introspectResult };
+  const intro = await introspectDbSchema(config);
+  if (intro.success && intro.schema) {
+    return { ok: true, tables: intro.schema.tables };
+  }
+  // Deployed fine but sync failed — still a success for the user
+  return { ok: true };
+}
+
+/* ------------------------------------------------------------------ */
+/* AI                                                                  */
+/* ------------------------------------------------------------------ */
+
+export interface ChatRequest {
+  prompt: string;
+  tables: unknown[];
+  apiKey: string;
+  provider: string;
+  model?: string;
+  baseUrl?: string;
+  messages: { role: "user" | "model"; content: string }[];
+  appState?: Record<string, unknown>;
+}
+
+export interface StreamCallbacks {
+  onText?: (fullText: string) => void;
+  onUsage?: (usage: { promptTokens: number; completionTokens: number; totalTokens: number; cost?: number }) => void;
+  onError?: (message: string) => void;
+}
+
+/**
+ * Streams an AI chat response over SSE and returns the complete text.
+ * Normalizes the wire protocol ({text}|{usage}|{error} frames).
+ */
+export async function streamChat(body: ChatRequest, callbacks: StreamCallbacks): Promise<string> {
+  const response = await fetch(`${API_BASE}/ai/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok && !response.body) {
+    throw new Error(`Chat request failed (${response.status})`);
+  }
+  if (!response.body) throw new Error("No response body");
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let buffer = "";
+  let fullText = "";
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+
+    buffer += decoder.decode(value, { stream: true });
+    const frames = buffer.split("\n\n");
+    buffer = frames.pop() ?? ""; // keep incomplete frame for next chunk
+
+    for (const frame of frames) {
+      if (!frame.startsWith("data: ")) continue;
+      try {
+        const data = JSON.parse(frame.slice(6));
+        if (data.error) {
+          callbacks.onError?.(data.error);
+          return fullText;
+        }
+        if (data.text) {
+          fullText += data.text;
+          callbacks.onText?.(fullText);
+        }
+        if (data.usage) callbacks.onUsage?.(data.usage);
+      } catch {
+        // incomplete JSON — wait for more chunks
+      }
+    }
+  }
+
+  return fullText;
+}
+
+/** Extracts text content from an uploaded document for AI context. */
+export async function extractFileText(file: File): Promise<string> {
+  const formData = new FormData();
+  formData.append("file", file);
+  const res = await fetch(`${API_BASE}/ai/extract-file`, {
+    method: "POST",
+    body: formData,
+  });
+  const data = await res.json();
+  if (!data.success) throw new Error(data.error || "Failed to parse file");
+  return data.text as string;
 }
