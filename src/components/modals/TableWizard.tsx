@@ -38,6 +38,7 @@ const ID_COLUMN: DraftColumn = {
 };
 
 export function TableWizard() {
+  const isTableWizardOpen = useAppStore((s) => s.isTableWizardOpen);
   const addTable = useAppStore((s) => s.addTable);
   const setTableWizardOpen = useAppStore((s) => s.setTableWizardOpen);
   const existingTables = useAppStore((s) => s.tables);
@@ -45,6 +46,8 @@ export function TableWizard() {
   const [tableName, setTableName] = useState("");
   const [columns, setColumns] = useState<DraftColumn[]>([ID_COLUMN]);
   const [foreignKeys, setForeignKeys] = useState<SchemaForeignKey[]>([]);
+
+  if (!isTableWizardOpen) return null;
 
   const handleAddColumn = () => setColumns([...columns, { ...DEFAULT_COLUMN }]);
   const handleRemoveColumn = (index: number) => setColumns(columns.filter((_, i) => i !== index));

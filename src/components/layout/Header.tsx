@@ -53,14 +53,14 @@ export function Header() {
     icon: React.ReactNode,
     label: string,
     colorClass: string,
-    showLabelFrom: "xl" | "lg" | "md" = "xl",
+    labelClass: string,
   ) => (
     <button
       onClick={onClick}
       className={`flex items-center space-x-1 bg-[var(--bg-primary)] hover:bg-[var(--bg-hover)] border border-[var(--surface-border)] ${colorClass} text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-all shadow-sm`}
     >
       {icon}
-      <span className={`hidden ${showLabelFrom}:inline`}>{label}</span>
+      <span className={labelClass}>{label}</span>
     </button>
   );
 
@@ -101,11 +101,11 @@ export function Header() {
       <div className="flex items-center space-x-2">
         {isConnected && (
           <>
-            {actionButton(() => setDeployModalOpen(true), <Server className="w-3 h-3" />, "Deploy", "!text-[var(--accent-green)]")}
-            {actionButton(() => setSqlImportOpen(true), <Code2 className="w-3 h-3" />, "Import SQL", "text-[var(--text-primary)]")}
-            {actionButton(() => setTableWizardOpen(true), <Plus className="w-3 h-3" />, "New Table", "text-[var(--text-primary)]")}
-            {actionButton(toggleHistorySidebar, <History className="w-3 h-3" />, "History", "text-[var(--accent-blue)]", "lg")}
-            {actionButton(toggleAIPanel, <Sparkles className="w-3 h-3" />, "AI Assistant", "text-[var(--accent-purple)]", "lg")}
+            {actionButton(() => setDeployModalOpen(true), <Server className="w-3 h-3" />, "Deploy", "!text-[var(--accent-green)]", "hidden xl:inline")}
+            {actionButton(() => setSqlImportOpen(true), <Code2 className="w-3 h-3" />, "Import SQL", "text-[var(--text-primary)]", "hidden xl:inline")}
+            {actionButton(() => setTableWizardOpen(true), <Plus className="w-3 h-3" />, "New Table", "text-[var(--text-primary)]", "hidden xl:inline")}
+            {actionButton(toggleHistorySidebar, <History className="w-3 h-3" />, "History", "text-[var(--accent-blue)]", "hidden lg:inline")}
+            {actionButton(toggleAIPanel, <Sparkles className="w-3 h-3" />, "AI Assistant", "text-[var(--accent-purple)]", "hidden lg:inline")}
 
             <button
               onClick={() => setSettingsOpen(true)}
