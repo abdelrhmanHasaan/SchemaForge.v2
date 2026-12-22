@@ -1,269 +1,99 @@
-<div align="center">
+# SchemaForge
 
-# 🗄️ SchemaForge v2
+**Design a PostgreSQL database visually, describe changes in plain English, and push the result to your server in one click.** It is for people who need a real schema — not a diagram of one — without hand-writing DDL and remembering constraint syntax.
 
-**A Figma-style visual database designer for PostgreSQL — with an AI architect you can talk to.**
+![SchemaForge ERD canvas connected to a live PostgreSQL 16 database](assets/screenshot-erd.png)
 
-Design tables by dragging. Draw relationships with your mouse. Describe your idea in plain
-English and let AI build the schema. Then push everything to your PostgreSQL server with
-**one click**.
+A React 19 + TypeScript front end on a Python FastAPI backend, with a live ERD canvas, a Monaco SQL editor, version history, and an AI assistant that proposes schema changes as reviewable action cards. Nothing the AI suggests touches your database until you apply it.
 
-React 19 + TypeScript frontend · **Python FastAPI backend** · 53 backend tests · 10 Playwright E2E tests
+## What it actually does
 
-[Features](#-features) · [Quick Start](#-quick-start) · [How It Works](#-how-it-works) · [Architecture](#-architecture) · [Testing](#-testing)
+- **Visual ERD.** Drag tables on an infinite canvas, draw a relationship by dragging a column handle onto another column, edit `ON DELETE` / `ON UPDATE`, and delete an edge to delete the foreign key. Deleting the line changes the schema, it does not just hide the line.
+- **Introspection.** Connect to an existing database and it reads `public` back into an editable diagram: columns, types, primary keys, uniques, indexes, foreign keys.
+- **One-click deploy.** The draft schema is compiled to idempotent DDL (`CREATE TABLE IF NOT EXISTS`, guarded `ALTER TABLE ... ADD CONSTRAINT`) and applied inside a single transaction. Re-running it is safe. After a successful deploy the ERD is re-read from the database, so what you see is what is stored.
+- **AI architect (SQLTRONE).** Works with Gemini, Claude, OpenAI, OpenRouter or NVIDIA NIM using your own key. It streams an answer and appends a JSON array of actions (`create_table`, `create_relationship`, `drop_table`, `recommendation`, …) which the UI renders as cards you apply one at a time or all at once.
+- **Query editor.** Monaco with `Ctrl+Enter`, SQL formatting, multi-statement execution, and typed result tables.
+- **Version history.** Every schema change is snapshotted; any two versions can be compared as generated DDL and reverted.
+- **Offline mode.** Design without a database and connect later.
 
-</div>
+## Verified state
 
----
+Run on a clean clone, 2026-12-22, against a real PostgreSQL 16.2 instance:
 
-## ✨ Features
+| Check | Command | Result |
+| --- | --- | --- |
+| Type check | `npx tsc --noEmit` | clean |
+| Production build | `npm run build` | succeeds, 1.75 MB JS (555 kB gzip) |
+| Backend suite | `npm run test:api` | **53 passed, 3 skipped** (integration tests skip when no local PostgreSQL is found) |
+| Browser suite | `pytest e2e -q` | **10 passed** (Playwright, Chromium) |
 
-### 🖱️ Visual ERD Canvas
-- **Drag & drop tables** on an infinite canvas (pan, zoom, minimap)
-- **Draw relationships with your mouse** — grab a column's handle, drop it on another table's column, done
-- **Smart relationship detection**:
-  - Column → PK → creates a standard foreign key
-  - PK → PK → automatically generates a **junction table** for many-to-many
-- Click any edge to edit `ON DELETE` / `ON UPDATE` rules or delete it
-- Deleting a line actually removes the FK from your schema — visuals never lie
+The backend tests are unit and API-level: connection-string building, the SSE protocol, provider adapters against mocked HTTP, and the routes against a fake database layer. The browser suite drives the real UI against the real backend in offline mode.
 
-### 🤖 SQLTRONE — Your AI Database Architect
-- **Built for non-technical users**: just say *"build me an e-commerce database"* and get complete tables, foreign keys, indexes and junction tables
-- Multi-provider: **Gemini, Claude, OpenAI, OpenRouter, NVIDIA NIM** — normalized into one streaming protocol by the Python backend
-- Streams answers live (Server-Sent Events) with token usage & cost per message
-- Attach PDF / DOCX / CSV / SQL files as context — parsed server-side by FastAPI
-- The AI **never touches your database directly** — it emits reviewable action cards:
-  - Apply actions one-by-one, all at once, or dismiss them
-  - Nothing happens without your approval
+I also drove the full connected flow by hand in Chromium against PostgreSQL 16.2: connect by URI → introspect 2 tables → build a third table with a foreign key in the wizard → review the generated DDL → deploy → re-introspect 3 tables → run `select email from users` and get rows back. Deploying twice in a row is a no-op, and a bad statement rolls the whole script back.
 
-### ⚡ One-Click Smart Deploy
-- A floating **⚡ Build** button appears whenever the AI has pending actions — click it to apply everything
-- **Apply Everything to Database** runs the full pipeline:
+## Run it
 
-```
-draft schema → generated DDL → transactional deploy → re-introspect → ERD synced
-```
-
-- **Idempotent DDL** — safe to re-run, never fails with "constraint already exists"
-- **Transactional** — all statements succeed or nothing changes
-
-### 🛠️ Full Toolbox
-- **Query Editor** — Monaco-powered SQL editor with formatting and `Ctrl+Enter` to run
-- **Code View** — live DDL preview of your draft schema
-- **Import SQL** — paste any script, execute it, watch the ERD update itself
-- **Version History** — every change snapshotted; compare any two versions side-by-side and revert
-- **Two-way sync** — connect to an existing database and SchemaForge introspects it into a fully editable diagram
-- **Offline mode** — design first, connect later
-- Dark / light / system themes
-
----
-
-## 🚀 Quick Start
-
-**Requirements:** Node 18+, Python 3.12+, and optionally PostgreSQL.
+Requires Node 18+, Python 3.10+, and optionally PostgreSQL 13+.
 
 ```bash
-git clone https://github.com/abdelrhmanHasaan/SchemaForge.v2.git
-cd SchemaForge.v2
-
-# 1. Frontend deps
-npm install
-
-# 2. Python backend (virtual environment)
-python -m venv .venv
-.venv\Scripts\python -m pip install -r backend\requirements.txt      # Windows
-# source .venv/bin/activate && pip install -r backend/requirements.txt  # Linux/macOS
-```
-
-### Development (two processes, one command)
-
-```bash
+git clone https://github.com/abdelrhmanHasaan/SchemaForge.v2.git && cd SchemaForge.v2
+npm install && python -m venv .venv && .venv/bin/pip install -r backend/requirements.txt
 npm run dev
 ```
 
-This starts both:
-- **FastAPI backend** on `http://127.0.0.1:8000` (auto-reload)
-- **Vite dev server** on `http://localhost:3000` — `/api/*` is proxied to the backend
+Open <http://localhost:3000>. `npm run dev` starts Vite on :3000 and the FastAPI backend on :8000 with `/api` proxied, in one terminal.
 
-Open **http://localhost:3000**, then:
-
-1. **Connect your PostgreSQL** — use *Quick Start* for localhost, paste a connection string for cloud DBs (Neon, Supabase, Render…), or choose *Start offline* to just design.
-2. **Pick an AI provider** in ⚙️ Settings and add your API key.
-3. Start building — visually, conversationally, or both at once.
-
-> 💡 No database handy? Hit **Start offline** — everything works except live queries & deploys.
-
-### Production
+On Windows, use `.venv\Scripts\pip install -r backend\requirements.txt`. For the browser tests, install the backend test dependencies and a browser first:
 
 ```bash
-npm run build        # builds the React SPA into dist/
-npm start            # FastAPI serves dist/ + API on one port (:8000)
+.venv/bin/pip install -r backend/requirements-dev.txt
+.venv/bin/playwright install chromium
 ```
 
----
+Then `pytest e2e -q` (build the frontend once with `npm run build` first). For production, `npm run build && npm start` serves the built SPA and the API from a single process on :8000.
 
-## 🧭 How It Works
-
-```
-   YOU ──► drag tables ──► draw connections ──┐
-                                              ├──► Draft Schema (single source of truth)
-   YOU ──► talk to SQLTRONE ──► review cards ─┘            │
-                                                           ▼
-                                             ⚡ Apply to Database
-                                                           │
-                                    generate idempotent DDL → BEGIN … COMMIT
-                                                           │
-                                    re-introspect live DB ◄┘
-                                            │
-                                   ERD reflects reality
-```
-
-The **AI action flow** keeps humans in control:
-
-1. You describe what you want in plain language
-2. SQLTRONE replies with an explanation + structured JSON **action cards** (`create_table`, `create_relationship`, `drop_table`, recommendations…)
-3. You review — apply individually, apply all, or throw them away
-4. One button applies the cards **and** pushes the result to PostgreSQL
-
----
-
-## 🏗️ Architecture
+## How the pieces fit
 
 ```
-┌──────────────────────────── Browser ────────────────────────────┐
-│                                                                 │
-│  Header / Sidebar              Views (stay mounted)             │
-│   ├─ ERDCanvas (React Flow)    ├─ QueryEditor (Monaco)          │
-│   ├─ AIPanel + Build FAB       └─ CodeView (DDL preview)        │
-│   └─ Modals                                                     │
-│                                                                 │
-│  State (Zustand)               Pure logic (lib/)                │
-│   ├─ appStore: tables,         ├─ actions/executor.ts           │
-│   │  history, connection       ├─ sql/generateSql.ts            │
-│   └─ aiAgentStore: chat,       ├─ api.ts (fetch + SSE reader)   │
-│      providers, models         ├─ deploy.ts                     │
-│                                └─ events.ts                     │
-└──────────────────────────────┬──────────────────────────────────┘
-                               │ /api/*
-┌──────────────────────────────▼──────────────────────────────────┐
-│  FastAPI (backend/app/main.py)                                  │
-│                                                                 │
-│  routes/schema_routes.py  connections/test · schema/introspect  │
-│                           schema/deploy (single transaction)    │
-│  routes/db_routes.py      db/query (multi-statement safe)       │
-│  routes/ai_routes.py      ai/chat SSE · ai/test · ai/models     │
-│                           ai/extract-file (PDF/DOCX/text)       │
-│                                                                 │
-│  db/postgres.py           psycopg3: conninfo builder,           │
-│                           introspection, idempotent deploys     │
-│  ai/providers.py          httpx adapters: Gemini · Anthropic ·  │
-│                           OpenAI-compatible → one event stream  │
-│  ai/prompts.py            SQLTRONE persona + live context       │
-│  ai/protocol.py           message collapsing · SSE frames ·     │
-│                           cost estimation                       │
-└──────────────────────────────┬──────────────────────────────────┘
-                               │
-                        🐘 PostgreSQL
+React (Vite) ──► /api/* ──► FastAPI ──► psycopg 3 ──► PostgreSQL
+   │                          │
+   ├─ Zustand stores          ├─ schema/introspect · schema/deploy (one transaction)
+   ├─ ERD canvas (React Flow) ├─ db/query (multi-statement)
+   ├─ Monaco (query + DDL)    ├─ ai/chat (SSE) · ai/test · ai/models · ai/extract-file
+   └─ AI action cards         └─ provider adapters: Gemini · Anthropic · OpenAI-compatible
 ```
 
-### Project Structure
+The draft schema in the Zustand store is the single source of truth. The canvas, the DDL preview, the history entries and the deploy step are all derived from it, so the diagram cannot drift from the SQL.
+
+## Trade-offs and limits
+
+Worth knowing before you deploy it anywhere real:
+
+- **It is a single-user local tool.** There is no authentication, no multi-tenancy and no permission model. The API executes whatever SQL it is given. Do not expose it to a network you do not control.
+- **Database credentials live in `localStorage`** in the browser and are sent to the local backend per request. They are not encrypted at rest and the password is sent as plaintext over HTTP to `127.0.0.1`. Fine for a laptop, not fine for a shared host.
+- **Deploys only add.** Generated DDL creates tables, indexes and constraints. It does not drop, rename or retype existing columns, so removing a column from the diagram will not remove it from the database. Destructive migrations need a migration tool.
+- **Foreign keys are single-column.** Composite keys are not modelled in the canvas or the wizard. When you pick a foreign-key target in the wizard, the source column's type is now synced to the referenced column's type, because PostgreSQL rejects mismatched key types.
+- **`public` schema only.** Tables in other schemas are not introspected.
+- **The AI needs your own API key** and is only as good as the model behind it. Action cards are parsed from a fenced JSON block in the reply, so a model that ignores the format produces prose without cards.
+- **The front end ships as one 1.75 MB bundle** (555 kB gzip), mostly Monaco and the syntax highlighter. It is not code-split.
+- **History is in memory.** Reload the page and the version list is gone.
+- **Coverage is honest but thin in places.** There is no automated test of a real deploy against a real PostgreSQL in CI; the integration module runs only when a local server happens to exist.
+
+## Project layout
 
 ```
-├── backend/
-│   ├── requirements.txt        # runtime deps
-│   ├── requirements-dev.txt    # pytest, respx, playwright
-│   ├── run_dev.py              # uvicorn --reload entrypoint
-│   ├── run_prod.py             # serves dist/ + API on one port
-│   ├── pytest.ini
-│   ├── app/
-│   │   ├── main.py             # app factory, CORS, SPA static serving
-│   │   ├── config.py           # env settings
-│   │   ├── schemas.py          # Pydantic request models
-│   │   ├── db/postgres.py      # all PostgreSQL access
-│   │   ├── ai/
-│   │   │   ├── prompts.py      # system instruction builder
-│   │   │   ├── protocol.py     # SSE frames, collapsing, cost math
-│   │   │   └── providers.py    # per-provider streaming adapters
-│   │   └── routes/             # thin HTTP layer
-│   └── tests/
-│       ├── conftest.py         # fake DB layer, mock transports
-│       ├── test_conninfo.py    # libpq quoting / sslmode mapping
-│       ├── test_protocol.py    # wire protocol units
-│       ├── test_prompts.py
-│       ├── test_providers.py   # respx-mocked provider streams
-│       ├── test_routes_db.py   # API behavior with fakes
-│       ├── test_routes_ai.py   # SSE frames, extraction, models
-│       └── test_integration_pg.py  # auto-skips without local PG
-├── e2e/
-│   ├── conftest.py             # boots full stack on :8014
-│   └── test_app.py             # 10 Playwright scenarios
-└── src/                        # React frontend (unchanged contract)
+backend/            FastAPI app
+  app/db/postgres.py      conninfo, introspection, deploy, query
+  app/ai/                 prompts, SSE protocol, provider adapters
+  app/routes/             thin HTTP layer
+  tests/                  pytest (unit + API, mocked network)
+e2e/                Playwright suite that boots the real stack
+src/                React front end
+  components/             canvas, panels, modals, views
+  lib/                    api client, DDL generator, action executor
+  store/                  Zustand stores
 ```
 
----
+## License
 
-## 🔧 Tech Stack
-
-| Layer | Tech |
-|---|---|
-| Frontend | React 19, TypeScript, TailwindCSS v4, Zustand, Framer Motion |
-| Canvas | [@xyflow/react](https://xyflow.com) (React Flow) |
-| Editors | Monaco Editor, sql-formatter |
-| Backend | **Python 3.12+, FastAPI, uvicorn, psycopg3** |
-| AI providers | httpx streaming adapters — Google Gemini, Anthropic Claude, OpenAI-compatible (OpenRouter, NVIDIA NIM) |
-| Testing | pytest (+ respx mocks), Playwright E2E (chromium) |
-| Build | Vite |
-
-## 📜 Commands
-
-| Command | What it does |
-|---|---|
-| `npm run dev` | Vite (:3000) + FastAPI with reload (:8000), `/api` proxied |
-| `npm run build` | Build the React SPA into `dist/` |
-| `npm start` | Serve built SPA + API from one process (`:8000`) |
-| `npm run lint` | TypeScript type-checking |
-| `npm run test:api` | Backend pytest suite (unit + mocked API) |
-| `pytest e2e -q` | Full-stack Playwright suite (needs `npm run build` first) |
-
-Optional environment variables (`.env`) — API keys are normally configured in-app via Settings:
-
-```
-GEMINI_API_KEY=...      # fallback key for the Gemini provider
-PORT=8000               # backend port
-CORS_ORIGINS=*          # comma-separated allowlist
-```
-
----
-
-## 🧪 Testing
-
-```bash
-npm run test:api        # 53 unit/API tests — no network or DB required
-pytest e2e -q           # 10 browser tests against the real stack
-```
-
-The integration module (`test_integration_pg.py`) auto-detects a local
-PostgreSQL and runs a real deploy/introspect round-trip when available;
-otherwise it skips cleanly. Provider adapters are tested through
-respx-mocked HTTP, so the whole suite runs offline and deterministically.
-
----
-
-## 🤝 Contributing
-
-Issues and pull requests are welcome! Areas that would love attention:
-
-- Undo/redo keyboard shortcuts on top of version history
-- Composite foreign keys in the visual editor
-- Migration ledger for destructive changes (drop column, type changes)
-- Collaborative multi-cursor editing on shared schemas
-
-## 📝 License
-
-Open-source under the [MIT License](LICENSE).
-
----
-
-<div align="center">
-Made with ❤️ by <strong>Abdelrhman Hassan</strong>
-</div>
+MIT.

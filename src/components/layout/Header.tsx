@@ -101,7 +101,7 @@ export function Header() {
       <div className="flex items-center space-x-2">
         {isConnected && (
           <>
-            {actionButton(() => setDeployModalOpen(true), <Server className="w-3 h-3" />, "Deploy", "!text-[var(--accent-green)]", "hidden xl:inline")}
+            {actionButton(() => setDeployModalOpen(true), <Server className="w-3 h-3" />, "Deploy", "text-[var(--accent-green)]!", "hidden xl:inline")}
             {actionButton(() => setSqlImportOpen(true), <Code2 className="w-3 h-3" />, "Import SQL", "text-[var(--text-primary)]", "hidden xl:inline")}
             {actionButton(() => setTableWizardOpen(true), <Plus className="w-3 h-3" />, "New Table", "text-[var(--text-primary)]", "hidden xl:inline")}
             {actionButton(toggleHistorySidebar, <History className="w-3 h-3" />, "History", "text-[var(--accent-blue)]", "hidden lg:inline")}

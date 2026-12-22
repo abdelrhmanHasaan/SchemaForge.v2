@@ -542,12 +542,12 @@ export function AIPanel() {
                             {/* One-click smart apply → DB */}
                             {(isDbConnected || hasDeployAction) && (
                               <button
-                                onClick={() =>
-                                  deployDraftSchema({
-                                    toastId: "panel-deploy",
-                                    silent: false,
-                                  })
-                                }
+                                onClick={async () => {
+                                  // Apply the pending cards first: deploying alone
+                                  // would push the *previous* draft to the database.
+                                  applyActionBatch(msg.toolCalls, msg.id);
+                                  await deployDraftSchema({ toastId: "panel-deploy" });
+                                }}
                                 title="Applies all pending actions then pushes the schema to your PostgreSQL server"
                                 className="w-full py-2.5 text-xs font-bold rounded-lg flex justify-center items-center space-x-2 bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white shadow-md transition-all"
                               >

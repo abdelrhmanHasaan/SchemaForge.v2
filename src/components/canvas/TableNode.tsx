@@ -41,7 +41,7 @@ export function TableNode({ data }: { data: SchemaTable & { selected?: boolean }
               type="target"
               position={Position.Left}
               id={`t-${col.name}`}
-              className="w-2 h-2 !bg-blue-500 opacity-0 group-hover/col:opacity-100"
+              className="w-2 h-2 bg-blue-500! opacity-0 group-hover/col:opacity-100"
             />
 
             <div className="w-5 flex-shrink-0 flex items-center justify-center">
@@ -80,7 +80,7 @@ export function TableNode({ data }: { data: SchemaTable & { selected?: boolean }
               type="source"
               position={Position.Right}
               id={`s-${col.name}`}
-              className="w-2 h-2 !bg-blue-500 opacity-0 group-hover/col:opacity-100"
+              className="w-2 h-2 bg-blue-500! opacity-0 group-hover/col:opacity-100"
             />
           </div>
         ))}

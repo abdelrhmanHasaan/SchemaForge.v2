@@ -98,8 +98,18 @@ export async function streamChat(body: ChatRequest, callbacks: StreamCallbacks):
     body: JSON.stringify(body),
   });
 
-  if (!response.ok && !response.body) {
-    throw new Error(`Chat request failed (${response.status})`);
+  // Error responses are plain JSON (missing key, validation error, provider
+  // 500) — not SSE frames. Without this they read as an empty answer.
+  if (!response.ok) {
+    let message = `Chat request failed (${response.status})`;
+    try {
+      const data = await response.json();
+      const detail = data?.error ?? data?.detail;
+      if (typeof detail === "string" && detail.trim()) message = detail;
+    } catch {
+      /* body was not JSON — keep the status message */
+    }
+    throw new Error(message);
   }
   if (!response.body) throw new Error("No response body");
 

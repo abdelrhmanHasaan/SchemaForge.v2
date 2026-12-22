@@ -208,12 +208,12 @@ function ERDInner() {
         className="validationflow"
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={2} color="var(--surface-border)" />
-        <Controls className="!bg-[var(--bg-elevated)] !border-[var(--surface-border)] !text-[var(--text-primary)]" />
+        <Controls className="bg-[var(--bg-elevated)]! border-[var(--surface-border)]! text-[var(--text-primary)]!" />
         <ERDEvents nodes={nodes} />
         <MiniMap
           nodeColor="var(--surface-border)"
           maskColor="rgba(0,0,0,0.5)"
-          className="!bg-[var(--bg-elevated)] !border-[var(--surface-border)]"
+          className="bg-[var(--bg-elevated)]! border-[var(--surface-border)]!"
           zoomable
           pannable
         />

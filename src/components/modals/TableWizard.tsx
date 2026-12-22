@@ -69,15 +69,34 @@ export function TableWizard() {
 
   const handleRemoveFk = (index: number) => setForeignKeys(foreignKeys.filter((_, i) => i !== index));
 
+  /**
+   * A foreign key column must have exactly the type of the column it
+   * references, otherwise PostgreSQL rejects the constraint at deploy time
+   * ("Key columns ... are of incompatible types"). The wizard knows both
+   * sides, so it keeps them in sync instead of letting the user ship DDL
+   * that can never apply.
+   */
+  const syncSourceColumnType = (fk: SchemaForeignKey) => {
+    if (!fk.columnName || !fk.foreignTableName || !fk.foreignColumnName) return;
+    const target = existingTables
+      .find((t) => t.name === fk.foreignTableName)
+      ?.columns.find((c) => c.name === fk.foreignColumnName);
+    if (!target) return;
+
+    setColumns((cols) => {
+      const source = cols.find((c) => c.name === fk.columnName);
+      if (!source || source.type === target.type) return cols;
+      toast.info(`Set ${fk.columnName} to ${target.type} to match ${fk.foreignTableName}.${fk.foreignColumnName}`);
+      return cols.map((c) => (c.name === fk.columnName ? { ...c, type: target.type } : c));
+    });
+  };
+
   const handleFkChange = (index: number, field: keyof SchemaForeignKey, value: string) => {
-    setForeignKeys(
-      foreignKeys.map((fk, i) => {
-        if (i !== index) return fk;
-        const next = { ...fk, [field]: value };
-        if (field === "foreignTableName") next.foreignColumnName = "";
-        return next;
-      }),
-    );
+    const next = { ...foreignKeys[index], [field]: value };
+    if (field === "foreignTableName") next.foreignColumnName = "";
+
+    setForeignKeys(foreignKeys.map((fk, i) => (i === index ? next : fk)));
+    syncSourceColumnType(next);
   };
 
   const handleSave = () => {
@@ -324,7 +343,7 @@ export function TableWizard() {
                         <div className="grid grid-cols-2 gap-2">
                           <div>
                             <label className="text-[10px] text-[var(--text-muted)] mb-0.5 block">ON DELETE</label>
-                            <select value={fk.onDelete} onChange={(e) => handleFkChange(idx, "onDelete", e.target.value)} className={`${inputClass} !font-sans`}>
+                            <select value={fk.onDelete} onChange={(e) => handleFkChange(idx, "onDelete", e.target.value)} className={`${inputClass} font-sans!`}>
                               <option value="NO ACTION">NO ACTION</option>
                               <option value="RESTRICT">RESTRICT</option>
                               <option value="CASCADE">CASCADE</option>
@@ -334,7 +353,7 @@ export function TableWizard() {
                           </div>
                           <div>
                             <label className="text-[10px] text-[var(--text-muted)] mb-0.5 block">ON UPDATE</label>
-                            <select value={fk.onUpdate} onChange={(e) => handleFkChange(idx, "onUpdate", e.target.value)} className={`${inputClass} !font-sans`}>
+                            <select value={fk.onUpdate} onChange={(e) => handleFkChange(idx, "onUpdate", e.target.value)} className={`${inputClass} font-sans!`}>
                               <option value="NO ACTION">NO ACTION</option>
                               <option value="RESTRICT">RESTRICT</option>
                               <option value="CASCADE">CASCADE</option>

@@ -167,3 +167,29 @@
   background: linear-gradient(135deg, hsla(270, 20%, 96%, 0.8), hsla(220, 20%, 98%, 0.8));
 }
 
+
+/* React Flow's own chrome defaults to light greys; follow the app theme. */
+.react-flow__controls {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--surface-border);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px hsla(225, 40%, 4%, 0.35);
+}
+.react-flow__controls-button {
+  background-color: var(--bg-elevated);
+  border-bottom: 1px solid var(--surface-border);
+  color: var(--text-primary);
+  fill: var(--text-primary);
+}
+.react-flow__controls-button:hover {
+  background-color: var(--bg-hover);
+}
+.react-flow__controls-button svg {
+  fill: var(--text-primary);
+}
+.react-flow__minimap {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--surface-border);
+  border-radius: 6px;
+}
