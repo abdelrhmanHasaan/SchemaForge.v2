@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
-import { Database, Loader2, Zap } from "lucide-react";
+import { Icon, Spinner } from "../ui/Icon";
 
 import { introspectDbSchema, testDbConnection } from "../../lib/api";
 import { useAppStore } from "../../store/appStore";
@@ -90,7 +90,7 @@ export function ConnectionModal() {
     >
       <div className="glass-panel w-full max-w-md p-6 rounded-xl shadow-2xl border-[var(--surface-border)]">
         <div className="flex items-center space-x-3 mb-6">
-          <Database className="w-6 h-6 text-[var(--accent-blue)]" />
+          <Icon name="link" size={20} className="text-[var(--accent-blue)]" />
           <h2 className="text-xl font-bold font-sans text-[var(--text-primary)] tracking-tight">
             Connect to PostgreSQL
           </h2>
@@ -164,7 +164,7 @@ export function ConnectionModal() {
               onClick={handleQuickConnectLocalhost}
               className="w-full flex items-center justify-center space-x-2 bg-[var(--accent-green)]/10 hover:bg-[var(--accent-green)]/20 border border-[var(--accent-green)]/30 text-[var(--accent-green)] font-semibold py-2.5 px-4 rounded transition-colors disabled:opacity-50"
             >
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+              {loading ? <Spinner size={16} /> : <Icon name="play" size={16} />}
               <span>Quick Start — Connect to localhost</span>
             </button>
 
@@ -173,7 +173,7 @@ export function ConnectionModal() {
               disabled={loading}
               className="w-full flex items-center justify-center bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white font-medium py-2 px-4 rounded transition-colors disabled:opacity-50"
             >
-              {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Connect & Introspect"}
+              {loading ? <Spinner size={18} /> : "Connect & Introspect"}
             </button>
 
             <button

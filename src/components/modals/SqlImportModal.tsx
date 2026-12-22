@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Editor from "@monaco-editor/react";
 import { toast } from "sonner";
-import { Code2, X } from "lucide-react";
+import { Icon } from "../ui/Icon";
 
 import { useAppStore } from "../../store/appStore";
 import { introspectDbSchema, runQuery } from "../../lib/api";
@@ -62,14 +62,14 @@ export function SqlImportModal() {
         <div className="glass-panel w-full max-w-3xl flex flex-col rounded-xl shadow-2xl border-[var(--surface-border)] h-[70vh]">
           <div className="flex items-center justify-between p-4 border-b border-[var(--surface-border)] bg-[var(--bg-elevated)] rounded-t-xl">
             <div className="flex items-center space-x-2">
-              <Code2 className="w-5 h-5 text-[var(--accent-blue)]" />
+              <Icon name="terminal" size={20} className="text-[var(--accent-blue)]" />
               <h2 className="text-lg font-bold text-[var(--text-primary)]">Import SQL Schema</h2>
             </div>
             <button
               onClick={() => setSqlImportOpen(false)}
               className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
             >
-              <X className="w-5 h-5" />
+              <Icon name="x" size={18} />
             </button>
           </div>
 

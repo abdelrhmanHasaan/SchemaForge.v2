@@ -16,6 +16,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import { toast } from "sonner";
 import { useAppStore } from "../../store/appStore";
+import { useResolvedTheme } from "../../hooks/useResolvedTheme";
 import type { SchemaTable } from "../../types/schema";
 import { TableNode } from "./TableNode";
 
@@ -61,6 +62,7 @@ function ERDInner() {
   const tables = useAppStore((s) => s.tables);
   const setTables = useAppStore((s) => s.setTables);
   const setRelationshipModalOpen = useAppStore((s) => s.setRelationshipModalOpen);
+  const resolvedTheme = useResolvedTheme();
 
   // Preserves user-dragged node positions across schema updates
   const positionsRef = useRef<Map<string, { x: number; y: number }>>(new Map());
@@ -211,8 +213,10 @@ function ERDInner() {
         <Controls className="bg-[var(--bg-elevated)]! border-[var(--surface-border)]! text-[var(--text-primary)]!" />
         <ERDEvents nodes={nodes} />
         <MiniMap
-          nodeColor="var(--surface-border)"
-          maskColor="rgba(0,0,0,0.5)"
+          nodeColor="var(--text-muted)"
+          maskColor={
+            resolvedTheme === "light" ? "rgba(255,255,255,0.7)" : "rgba(0,0,0,0.5)"
+          }
           className="bg-[var(--bg-elevated)]! border-[var(--surface-border)]!"
           zoomable
           pannable

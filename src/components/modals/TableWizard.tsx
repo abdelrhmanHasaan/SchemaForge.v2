@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import { Link2, Plus, Trash2, X } from "lucide-react";
+import { Icon } from "../ui/Icon";
 
 import { useAppStore } from "../../store/appStore";
 import type { SchemaForeignKey } from "../../types/schema";
@@ -154,7 +154,7 @@ export function TableWizard() {
               onClick={() => setTableWizardOpen(false)}
               className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
             >
-              <X className="w-5 h-5" />
+              <Icon name="x" size={18} />
             </button>
           </div>
 
@@ -179,7 +179,7 @@ export function TableWizard() {
                   onClick={handleAddColumn}
                   className="flex items-center space-x-1 text-xs text-[var(--accent-blue)] hover:text-[var(--accent-blue-hover)]"
                 >
-                  <Plus className="w-3 h-3" />
+                  <Icon name="plus" size={16} />
                   <span>Add Column</span>
                 </button>
               </div>
@@ -259,7 +259,7 @@ export function TableWizard() {
                             onClick={() => handleRemoveColumn(idx)}
                             className="text-[var(--text-muted)] hover:text-[var(--accent-red)] transition-colors"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Icon name="x" size={16} />
                           </button>
                         </td>
                       </tr>
@@ -273,14 +273,14 @@ export function TableWizard() {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center space-x-1.5">
-                  <Link2 className="w-3.5 h-3.5 text-[var(--accent-blue)]" />
+                  <Icon name="link" size={16} className="text-[var(--accent-blue)]" />
                   <label className="block text-xs font-medium text-[var(--text-muted)]">Foreign Keys</label>
                 </div>
                 <button
                   onClick={handleAddFk}
                   className="flex items-center space-x-1 text-xs text-[var(--accent-blue)] hover:text-[var(--accent-blue-hover)]"
                 >
-                  <Plus className="w-3 h-3" />
+                  <Icon name="plus" size={16} />
                   <span>Add FK</span>
                 </button>
               </div>
@@ -303,7 +303,7 @@ export function TableWizard() {
                             onClick={() => handleRemoveFk(idx)}
                             className="text-[var(--text-muted)] hover:text-[var(--accent-red)] transition-colors"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Icon name="x" size={14} />
                           </button>
                         </div>
                         <div className="grid grid-cols-3 gap-2">

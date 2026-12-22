@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { Toaster } from "sonner";
 import { toast } from "sonner";
-import { Database } from "lucide-react";
+import { Icon, UiIconSprite } from "./components/ui/Icon";
 
 import { useAppStore } from "./store/appStore";
 import { Header } from "./components/layout/Header";
@@ -71,6 +71,7 @@ export default function App() {
 
   return (
     <div className="flex flex-col w-screen h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans overflow-hidden">
+      <UiIconSprite />
       <Header />
 
       <div className="flex flex-1 overflow-hidden relative">
@@ -126,7 +127,7 @@ function WelcomeScreen() {
     <div className="w-full h-full flex items-center justify-center bg-[var(--bg-primary)]">
       <div className="text-center space-y-4">
         <div className="w-16 h-16 rounded-2xl bg-[var(--surface-glass)] border border-[var(--surface-border)] flex items-center justify-center mx-auto shadow-2xl">
-          <Database className="w-8 h-8 text-[var(--accent-blue)]" />
+          <Icon name="table" size={28} className="text-[var(--accent-blue)]" />
         </div>
         <h2 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight">SchemaForge</h2>
         <p className="text-[var(--text-muted)] max-w-sm mx-auto">

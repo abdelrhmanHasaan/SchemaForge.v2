@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Editor from "@monaco-editor/react";
 import { toast } from "sonner";
-import { AlignLeft, Play, Save } from "lucide-react";
+import { Icon } from "../ui/Icon";
 import { format } from "sql-formatter";
 
 import { useAppStore } from "../../store/appStore";
@@ -129,14 +129,13 @@ export function QueryEditor() {
             onClick={handleFormat}
             className="flex items-center space-x-1 bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] border border-[var(--surface-border)] px-3 py-1.5 rounded text-xs text-[var(--text-primary)] transition-colors"
           >
-            <AlignLeft className="w-3 h-3" />
             <span>Format</span>
           </button>
           <button
             onClick={handleSave}
             className="flex items-center space-x-1 bg-[var(--bg-elevated)] hover:bg-[var(--bg-hover)] border border-[var(--surface-border)] px-3 py-1.5 rounded text-xs text-[var(--text-primary)] transition-colors"
           >
-            <Save className="w-3 h-3" />
+            <Icon name="download" size={16} />
             <span>Save</span>
           </button>
           <button
@@ -144,7 +143,7 @@ export function QueryEditor() {
             disabled={loading}
             className="flex items-center space-x-1 bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] px-3 py-1.5 rounded text-xs text-white transition-colors disabled:opacity-50"
           >
-            <Play className="w-3 h-3" />
+            <Icon name="play" size={16} />
             <span>{loading ? "Running..." : "Run (Ctrl+Enter)"}</span>
           </button>
         </div>

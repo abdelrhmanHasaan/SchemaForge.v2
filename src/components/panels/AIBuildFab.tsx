@@ -1,14 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import {
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Database,
-  X,
-  Zap,
-} from "lucide-react";
+import { Icon } from "../ui/Icon";
 
 import { useAIAgentStore } from "../../store/aiAgentStore";
 import { useAppStore } from "../../store/appStore";
@@ -88,7 +81,7 @@ export function AIBuildFab() {
               {/* Header */}
               <div className="px-3 py-2.5 bg-[var(--bg-elevated)] border-b border-[var(--surface-border)] flex items-center justify-between">
                 <div className="flex items-center space-x-2">
-                  <Zap className="w-3.5 h-3.5 text-[var(--accent-purple)]" />
+                  <Icon name="sparkles" size={16} className="text-[var(--accent-purple)]" />
                   <span className="text-xs font-bold text-[var(--text-primary)]">Pending Actions</span>
                   <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--accent-purple)]/20 text-[var(--accent-purple)] font-bold">
                     {pendingActions.length}
@@ -98,7 +91,7 @@ export function AIBuildFab() {
                   onClick={() => setIsExpanded(false)}
                   className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
                 >
-                  <ChevronDown className="w-3.5 h-3.5" />
+                  <Icon name="chevron-right" size={16} className="rotate-90" />
                 </button>
               </div>
 
@@ -119,14 +112,14 @@ export function AIBuildFab() {
                       onClick={() => applyOne(item)}
                       className="implement-btn flex items-center space-x-1 px-2 py-0.5 rounded text-[9px] font-bold text-white flex-shrink-0"
                     >
-                      <Zap className="w-2.5 h-2.5" />
+                      <Icon name="check" size={12} />
                       <span>Apply</span>
                     </button>
                     <button
                       onClick={() => setDismissed((prev) => new Set(prev).add(item.key))}
                       className="text-[var(--text-muted)] hover:text-[var(--accent-red)] transition-colors flex-shrink-0 opacity-0 group-hover:opacity-100"
                     >
-                      <X className="w-3 h-3" />
+                      <Icon name="x" size={12} />
                     </button>
                   </motion.div>
                 ))}
@@ -139,7 +132,7 @@ export function AIBuildFab() {
                     onClick={applyAll}
                     className="implement-btn implement-btn-green w-full py-2 text-xs font-bold rounded-lg flex justify-center items-center space-x-1.5 text-white"
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <Icon name="check" size={16} />
                     <span>Apply All ({pendingActions.length})</span>
                   </button>
                   {isConnected && useAppStore.getState().connectionConfig && (
@@ -147,7 +140,7 @@ export function AIBuildFab() {
                       onClick={handleApplyToDatabase}
                       className="w-full py-2 text-xs font-bold rounded-lg flex justify-center items-center space-x-1.5 bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white transition-all"
                     >
-                      <Database className="w-3.5 h-3.5" />
+                      <Icon name="play" size={16} />
                       <span>⚡ Apply to Database</span>
                     </button>
                   )}
@@ -170,14 +163,14 @@ export function AIBuildFab() {
           whileTap={{ scale: 0.95 }}
           className="implement-btn flex items-center space-x-2 px-4 py-3 rounded-2xl text-white shadow-2xl"
         >
-          <Zap className="w-5 h-5" />
+          <Icon name="sparkles" size={20} />
           <span className="text-sm font-bold">
             {pendingActions.length === 1
               ? `Build: ${getActionLabel(pendingActions[0].action)}`
               : `Build Schema (${pendingActions.length})`}
           </span>
           {pendingActions.length > 1 &&
-            (isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />)}
+            (isExpanded ? <Icon name="chevron-right" size={16} className="rotate-90" /> : <Icon name="chevron-right" size={16} className="-rotate-90" />)}
         </motion.button>
       </motion.div>
     </AnimatePresence>

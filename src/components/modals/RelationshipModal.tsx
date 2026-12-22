@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import { Link, Trash2, X } from "lucide-react";
+import { Icon } from "../ui/Icon";
 
 import { useAppStore } from "../../store/appStore";
 import type { SchemaForeignKey } from "../../types/schema";
@@ -78,14 +78,14 @@ export function RelationshipModal() {
         >
           <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--surface-border)] bg-[var(--bg-primary)]">
             <div className="flex items-center space-x-2">
-              <Link className="w-5 h-5 text-[var(--accent-blue)]" />
+              <Icon name="link" size={18} className="text-[var(--accent-blue)]" />
               <h2 className="text-sm font-bold text-[var(--text-primary)]">Edit Relationship</h2>
             </div>
             <button
               onClick={() => setRelationshipModalOpen(false)}
               className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
             >
-              <X className="w-4 h-4" />
+              <Icon name="x" size={16} />
             </button>
           </div>
 
@@ -141,7 +141,7 @@ export function RelationshipModal() {
               onClick={handleDelete}
               className="flex items-center space-x-1 px-3 py-1.5 text-xs font-medium text-[var(--accent-red)] hover:bg-[var(--accent-red)]/10 rounded transition-colors"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Icon name="x" size={16} />
               <span>Delete Relationship</span>
             </button>
             <div className="flex space-x-2">

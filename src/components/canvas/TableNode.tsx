@@ -1,5 +1,5 @@
 import { Handle, Position } from "@xyflow/react";
-import { Key, Link2 as LinkIcon, Table, Trash2 } from "lucide-react";
+import { Icon } from "../ui/Icon";
 import { useAppStore } from "../../store/appStore";
 import type { SchemaTable } from "../../types/schema";
 
@@ -16,7 +16,7 @@ export function TableNode({ data }: { data: SchemaTable & { selected?: boolean }
     <div className="glass-panel text-[var(--text-primary)] min-w-[280px] font-sans text-sm rounded-lg overflow-hidden border-[var(--surface-border)] shadow-xl group">
       <div className="bg-[var(--bg-elevated)] px-4 py-2.5 border-b border-[var(--surface-border)] font-bold flex justify-between items-center">
         <div className="flex items-center space-x-2">
-          <Table className="w-4 h-4 text-[var(--accent-blue)]" />
+          <Icon name="table" size={16} className="text-[var(--accent-blue)]" />
           <span>{data.name}</span>
           <span className="text-[10px] font-normal text-[var(--text-muted)]">
             ({data.columns?.length || 0})
@@ -24,10 +24,11 @@ export function TableNode({ data }: { data: SchemaTable & { selected?: boolean }
         </div>
         <button
           onClick={handleDelete}
-          className="text-[var(--text-muted)] hover:text-[var(--accent-red)] opacity-0 group-hover:opacity-100 transition-opacity"
+          aria-label={`Drop ${data.name}`}
+          className="text-[var(--text-muted)] hover:text-[var(--accent-red)] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
           title={`Drop ${data.name}`}
         >
-          <Trash2 className="w-4 h-4" />
+          <Icon name="x" size={16} />
         </button>
       </div>
       <div className="p-0">
@@ -45,9 +46,13 @@ export function TableNode({ data }: { data: SchemaTable & { selected?: boolean }
             />
 
             <div className="w-5 flex-shrink-0 flex items-center justify-center">
-              {col.isPrimaryKey && <Key className="w-3 h-3 text-[var(--accent-yellow)]" />}
+              {col.isPrimaryKey && (
+                <span className="text-[8px] font-bold px-1 py-0.5 rounded bg-[var(--accent-yellow)]/15 text-[var(--accent-yellow)] leading-none">
+                  PK
+                </span>
+              )}
               {!col.isPrimaryKey && fkColumns.has(col.name) && (
-                <LinkIcon className="w-3 h-3 text-[var(--accent-blue)]" />
+                <Icon name="link" size={12} className="text-[var(--accent-blue)]" />
               )}
             </div>
 

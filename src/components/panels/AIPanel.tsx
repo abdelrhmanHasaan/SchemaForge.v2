@@ -5,27 +5,7 @@ import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { atomDark } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { toast } from "sonner";
-import {
-  AlertTriangle,
-  Bot,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Copy,
-  Database,
-  FileText,
-  Info,
-  Loader2,
-  Paperclip,
-  Play,
-  Rocket,
-  Save,
-  Send,
-  Sparkles,
-  User,
-  X,
-  Zap,
-} from "lucide-react";
+import { Icon, Spinner } from "../ui/Icon";
 
 import { useAppStore } from "../../store/appStore";
 import { useAIAgentStore } from "../../store/aiAgentStore";
@@ -44,7 +24,7 @@ const SUGGESTIONS = [
     prompt: "Create a complete e-commerce schema with products, orders, and users",
   },
   {
-    title: "🔍 Recommend Improvements",
+    title: "Recommend Improvements",
     hint: "Get AI schema recommendations",
     prompt: "Analyze my current schema and recommend improvements",
   },
@@ -271,9 +251,9 @@ export function AIPanel() {
   const getSeverityIcon = (severity: string) => {
     const s = severity?.toLowerCase();
     return s === "critical" || s === "high" ? (
-      <AlertTriangle className="w-3 h-3" />
+      <Icon name="alert" size={12} />
     ) : (
-      <Info className="w-3 h-3" />
+      <Icon name="alert" size={12} />
     );
   };
 
@@ -292,7 +272,7 @@ export function AIPanel() {
       <div className="flex items-center justify-between p-4 border-b border-[var(--surface-border)]">
         <div className="flex items-center space-x-2">
           <div className="w-8 h-8 rounded-full bg-[var(--accent-purple)]/20 flex items-center justify-center">
-            <Bot className="w-4 h-4 text-[var(--accent-purple)]" />
+            <Icon name="sparkles" size={16} className="text-[var(--accent-purple)]" />
           </div>
           <div>
             <h2 className="font-bold text-[var(--text-primary)]">SQLTRONE</h2>
@@ -314,7 +294,7 @@ export function AIPanel() {
             onClick={toggleAIPanel}
             className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
           >
-            <X className="w-5 h-5" />
+            <Icon name="x" size={18} />
           </button>
         </div>
       </div>
@@ -324,7 +304,7 @@ export function AIPanel() {
         {messages.length === 0 && (
           <div className="h-full flex flex-col items-center justify-center text-center space-y-6">
             <div className="w-16 h-16 bg-[var(--accent-purple)]/10 rounded-2xl flex items-center justify-center">
-              <Bot className="w-8 h-8 text-[var(--accent-purple)]" />
+              <Icon name="sparkles" size={28} className="text-[var(--accent-purple)]" />
             </div>
             <div>
               <h3 className="text-lg font-bold text-[var(--text-primary)] mb-2">I am SQLTRONE</h3>
@@ -361,8 +341,9 @@ export function AIPanel() {
                   : "bg-[var(--bg-elevated)] text-[var(--text-primary)] border border-[var(--surface-border)]"
               }`}
             >
-              {msg.role === "user" && <User className="w-4 h-4 mb-2 opacity-70" />}
-              {msg.role === "assistant" && <Bot className="w-4 h-4 mb-2 text-[var(--accent-purple)]" />}
+              {msg.role === "assistant" && (
+                <Icon name="sparkles" size={16} className="mb-2 text-[var(--accent-purple)]" />
+              )}
 
               <div className="text-sm markdown-body overflow-x-hidden">
                 <ReactMarkdown
@@ -401,7 +382,7 @@ export function AIPanel() {
                       if (match && match[1] === "json" && (codeString.includes('"type":') || codeString.trim().startsWith("["))) {
                         return (
                           <div className="flex items-center space-x-2 my-3 p-3 bg-[var(--bg-elevated)] rounded-lg border border-[var(--surface-border)] shadow-sm">
-                            <Loader2 className="w-4 h-4 animate-spin text-[var(--accent-purple)]" />
+                            <Spinner size={14} className="text-[var(--accent-purple)]" />
                             <span className="text-xs font-medium text-[var(--text-muted)]">Receiving schema actions...</span>
                           </div>
                         );
@@ -425,7 +406,6 @@ export function AIPanel() {
                                 onClick={() => navigator.clipboard.writeText(codeString)}
                                 className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors flex items-center space-x-1"
                               >
-                                <Copy className="w-3 h-3" />
                                 <span>Copy</span>
                               </button>
                             </div>
@@ -461,7 +441,7 @@ export function AIPanel() {
                     {regular.length > 0 && (
                       <>
                         <div className="flex items-center space-x-2 mb-3">
-                          <Sparkles className="w-4 h-4 text-[var(--accent-purple)]" />
+                          <Icon name="sparkles" size={16} className="text-[var(--accent-purple)]" />
                           <p className="text-xs font-bold text-[var(--text-primary)]">Schema Actions</p>
                           <span
                             className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
@@ -495,7 +475,7 @@ export function AIPanel() {
                                   </span>
                                   {isApplied ? (
                                     <span className="implement-btn-applied flex items-center space-x-1 px-2 py-1 rounded-md text-[10px] font-bold text-[var(--accent-green)]">
-                                      <CheckCircle2 className="w-3 h-3" />
+                                      <Icon name="check" size={12} />
                                       <span>Applied</span>
                                     </span>
                                   ) : (
@@ -503,7 +483,7 @@ export function AIPanel() {
                                       onClick={() => applySingleAction(action, msg.id, idx)}
                                       className="implement-btn flex items-center space-x-1 px-2.5 py-1 rounded-md text-[10px] font-bold text-white shadow-sm"
                                     >
-                                      <Zap className="w-3 h-3" />
+                                      <Icon name="check" size={12} />
                                       <span>Apply</span>
                                     </button>
                                   )}
@@ -525,7 +505,7 @@ export function AIPanel() {
                                 onClick={() => handleForceImplement(msg)}
                                 className="implement-btn implement-btn-green flex-1 py-2 text-xs font-bold rounded-lg flex justify-center items-center space-x-1.5 text-white shadow-sm"
                               >
-                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <Icon name="check" size={16} />
                                 <span>Apply All ({unappliedCount})</span>
                               </button>
                               <button
@@ -535,7 +515,7 @@ export function AIPanel() {
                                 }}
                                 className="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--accent-red)]/30 text-[var(--accent-red)] hover:bg-[var(--accent-red)]/10 transition-all"
                               >
-                                <X className="w-3.5 h-3.5" />
+                                <Icon name="x" size={16} />
                               </button>
                             </div>
 
@@ -551,8 +531,8 @@ export function AIPanel() {
                                 title="Applies all pending actions then pushes the schema to your PostgreSQL server"
                                 className="w-full py-2.5 text-xs font-bold rounded-lg flex justify-center items-center space-x-2 bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white shadow-md transition-all"
                               >
-                                <Database className="w-4 h-4" />
-                                <span>⚡ Apply Everything to Database</span>
+                                <Icon name="play" size={16} />
+                                <span>Apply Everything to Database</span>
                               </button>
                             )}
                           </div>
@@ -563,8 +543,8 @@ export function AIPanel() {
                             onClick={() => deployDraftSchema({ toastId: "panel-deploy" })}
                             className="w-full py-2.5 mb-3 text-xs font-bold rounded-lg flex justify-center items-center space-x-2 bg-[var(--accent-blue)] hover:bg-[var(--accent-blue-hover)] text-white shadow-md transition-all"
                           >
-                            <Database className="w-4 h-4" />
-                            <span>⚡ Deploy to Database</span>
+                            <Icon name="play" size={16} />
+                            <span>Deploy to Database</span>
                           </button>
                         )}
                       </>
@@ -574,7 +554,7 @@ export function AIPanel() {
                     {recommendations.length > 0 && (
                       <>
                         <div className="flex items-center space-x-2 mb-3 mt-2">
-                          <Rocket className="w-4 h-4 text-[var(--accent-purple)]" />
+                          <Icon name="sparkles" size={16} className="text-[var(--accent-purple)]" />
                           <p className="text-xs font-bold text-[var(--text-primary)]">Recommendations</p>
                           <span className="text-[10px] px-2 py-0.5 rounded-full font-medium bg-[var(--accent-purple)]/20 text-[var(--accent-purple)]">
                             {recommendations.length}
@@ -628,7 +608,7 @@ export function AIPanel() {
                                       }
                                       className="flex items-center space-x-1 text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
                                     >
-                                      {isExpanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+                                      <Icon name="chevron-right" size={12} className={isExpanded ? "rotate-90" : ""} />
                                       <span>
                                         {fixCount} fix {fixCount === 1 ? "action" : "actions"}
                                       </span>
@@ -650,7 +630,7 @@ export function AIPanel() {
                                 <div className="mt-2.5 flex justify-end">
                                   {isApplied ? (
                                     <span className="implement-btn-applied flex items-center space-x-1 px-3 py-1.5 rounded-lg text-[10px] font-bold text-[var(--accent-green)]">
-                                      <CheckCircle2 className="w-3.5 h-3.5" />
+                                      <Icon name="check" size={16} />
                                       <span>Implemented</span>
                                     </span>
                                   ) : (
@@ -658,7 +638,7 @@ export function AIPanel() {
                                       onClick={() => applyRecommendation(action, msg.id, idx)}
                                       className="implement-btn flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-[10px] font-bold text-white shadow-md"
                                     >
-                                      <Rocket className="w-3.5 h-3.5" />
+                                      <Icon name="check" size={16} />
                                       <span>Implement</span>
                                     </button>
                                   )}
@@ -672,7 +652,7 @@ export function AIPanel() {
 
                     {allApplied && regular.length > 0 && recommendations.length === 0 && (
                       <div className="flex items-center space-x-1.5 text-xs text-[var(--accent-green)] font-medium">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <Icon name="check" size={16} />
                         <span>All actions implemented successfully</span>
                       </div>
                     )}
@@ -687,7 +667,7 @@ export function AIPanel() {
                     onClick={() => handleForceImplement(msg)}
                     className="implement-btn flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white shadow-md w-full justify-center"
                   >
-                    <Zap className="w-4 h-4" />
+                    <Icon name="check" size={16} />
                     <span>Implement</span>
                   </button>
                 </div>
@@ -713,9 +693,9 @@ export function AIPanel() {
         {aiStatus !== "idle" && (
           <div className="flex items-start mb-2">
             <div className="bg-[var(--bg-elevated)] border border-[var(--surface-border)] rounded-full py-2 px-4 flex items-center space-x-3 shadow-sm max-w-fit">
-              {aiStatus === "thinking" && <Loader2 className="w-4 h-4 text-[var(--accent-purple)] animate-spin" />}
-              {aiStatus === "generating" && <Bot className="w-4 h-4 text-[var(--accent-blue)] animate-pulse" />}
-              {aiStatus === "complete" && <Sparkles className="w-4 h-4 text-[var(--accent-green)]" />}
+              {aiStatus === "thinking" && <Spinner size={16} className="text-[var(--accent-purple)]" />}
+              {aiStatus === "generating" && <Icon name="sparkles" size={16} className="animate-pulse text-[var(--accent-blue)]" />}
+              {aiStatus === "complete" && <Icon name="check" size={16} className="text-[var(--accent-green)]" />}
               <span className="text-sm font-medium text-[var(--text-primary)]">
                 {aiStatus === "thinking" && "Thinking..."}
                 {aiStatus === "generating" && "Generating..."}
@@ -731,14 +711,14 @@ export function AIPanel() {
         {attachedFile && (
           <div className="mb-2 p-2 bg-[var(--bg-elevated)] border border-[var(--surface-border)] rounded flex items-center justify-between">
             <div className="flex items-center space-x-2 overflow-hidden">
-              <FileText className="w-4 h-4 text-[var(--text-muted)] flex-shrink-0" />
+              <Icon name="file-text" size={16} className="text-[var(--text-muted)]" />
               <span className="text-xs text-[var(--text-primary)] truncate">{attachedFile.name}</span>
             </div>
             <button
               onClick={() => setAttachedFile(null)}
               className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             >
-              <X className="w-3 h-3" />
+              <Icon name="x" size={12} />
             </button>
           </div>
         )}
@@ -755,7 +735,7 @@ export function AIPanel() {
             disabled={isExtracting}
             className="absolute left-2 p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors disabled:opacity-50"
           >
-            {isExtracting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Paperclip className="w-4 h-4" />}
+            {isExtracting ? <Spinner size={16} /> : <Icon name="plus" size={16} />}
           </button>
           <input
             type="text"
@@ -770,7 +750,7 @@ export function AIPanel() {
             disabled={(!input.trim() && !attachedFile) || aiStatus !== "idle"}
             className="absolute right-2 p-1.5 bg-[var(--accent-purple)] text-[var(--text-primary)] rounded hover:brightness-110 transition-all disabled:opacity-50"
           >
-            <Send className="w-3 h-3" />
+            <Icon name="chevron-right" size={16} />
           </button>
         </div>
         {!currentProvider?.apiKey && (
@@ -838,7 +818,7 @@ function SqlCodeToolbar({ sql }: { sql?: string }) {
         onClick={run}
         className="text-xs text-[var(--accent-green)] flex items-center space-x-1 hover:brightness-125 transition-colors"
       >
-        <Play className="w-3 h-3" />
+        <Icon name="play" size={14} />
         <span>Edit in Editor</span>
       </button>
       <button
@@ -846,7 +826,7 @@ function SqlCodeToolbar({ sql }: { sql?: string }) {
         title="Push your current draft schema to PostgreSQL"
         className="text-xs text-[var(--accent-blue)] flex items-center space-x-1 hover:brightness-125 transition-colors"
       >
-        <Database className="w-3 h-3" />
+        <Icon name="play" size={14} />
         <span>Deploy Schema</span>
       </button>
       <button
@@ -856,7 +836,7 @@ function SqlCodeToolbar({ sql }: { sql?: string }) {
         }}
         className="text-xs text-[var(--text-primary)] flex items-center space-x-1 hover:brightness-125 transition-colors"
       >
-        <Save className="w-3 h-3" />
+        <Icon name="file-text" size={14} />
         <span>Save Snapshot</span>
       </button>
     </>

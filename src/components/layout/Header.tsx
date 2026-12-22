@@ -1,16 +1,10 @@
 import { toast } from "sonner";
-import {
-  Code2,
-  Database,
-  History,
-  LogOut,
-  Plus,
-  Server,
-  Settings,
-  Sparkles,
-} from "lucide-react";
+
+import { Icon, type IconName } from "../ui/Icon";
 
 import { useAppStore } from "../../store/appStore";
+
+const VIEW_ICONS = { erd: "table", query: "terminal", code: "file-text" } as const;
 
 export function Header() {
   const isConnected = useAppStore((s) => s.isConnected);
@@ -32,34 +26,43 @@ export function Header() {
     toast("Disconnected — draft schema cleared");
   };
 
-  const viewButton = (mode: "erd" | "query" | "code", label: string, short: string) => (
-    <button
-      onClick={() => setViewMode(mode)}
-      className={`px-4 py-1.5 text-xs font-mono uppercase tracking-wider transition-all duration-200 ${
-        mode === "code" ? "border-l border-[var(--surface-border)]" : ""
-      } ${
-        viewMode === mode
-          ? "bg-[var(--surface-border)] text-[var(--text-primary)] shadow-inner"
-          : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
-      }`}
-    >
-      <span className="hidden lg:inline">{label}</span>
-      <span className="lg:hidden">{short}</span>
-    </button>
-  );
+  const viewButton = (mode: "erd" | "query" | "code", label: string, short: string) => {
+    const active = viewMode === mode;
+    return (
+      <button
+        onClick={() => setViewMode(mode)}
+        aria-pressed={active}
+        className={`flex items-center space-x-1.5 px-3 py-1.5 text-xs font-mono uppercase tracking-wider transition-all duration-200 ${
+          mode === "code" ? "border-l border-[var(--surface-border)]" : ""
+        } ${
+          active
+            ? "bg-[var(--surface-border)] text-[var(--text-primary)] shadow-inner"
+            : "text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+        }`}
+      >
+        <Icon
+          name={VIEW_ICONS[mode]}
+          size={16}
+          className={active ? "text-[var(--accent-blue)]" : ""}
+        />
+        <span className="hidden lg:inline">{label}</span>
+        <span className="lg:hidden">{short}</span>
+      </button>
+    );
+  };
 
   const actionButton = (
     onClick: () => void,
-    icon: React.ReactNode,
+    icon: IconName,
     label: string,
-    colorClass: string,
     labelClass: string,
   ) => (
     <button
       onClick={onClick}
-      className={`flex items-center space-x-1 bg-[var(--bg-primary)] hover:bg-[var(--bg-hover)] border border-[var(--surface-border)] ${colorClass} text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-all shadow-sm`}
+      aria-label={label}
+      className="flex items-center space-x-1.5 bg-[var(--bg-primary)] hover:bg-[var(--bg-hover)] border border-[var(--surface-border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-all shadow-sm"
     >
-      {icon}
+      <Icon name={icon} size={16} />
       <span className={labelClass}>{label}</span>
     </button>
   );
@@ -68,7 +71,7 @@ export function Header() {
     <header className="h-16 bg-[var(--bg-elevated)] border-b border-[var(--surface-border)] flex items-center justify-between px-6 z-20 relative shadow-md">
       <div className="flex items-center space-x-2 lg:space-x-4">
         <div className="flex items-center space-x-2">
-          <Database className="w-5 h-5 text-[var(--accent-blue)]" />
+          <img src="/icon.svg" alt="" width={20} height={20} className="w-5 h-5" />
           <h1 className="font-serif italic font-bold text-[var(--text-primary)] text-xl tracking-wide hidden md:block">
             SchemaForge
           </h1>
@@ -101,25 +104,27 @@ export function Header() {
       <div className="flex items-center space-x-2">
         {isConnected && (
           <>
-            {actionButton(() => setDeployModalOpen(true), <Server className="w-3 h-3" />, "Deploy", "text-[var(--accent-green)]!", "hidden xl:inline")}
-            {actionButton(() => setSqlImportOpen(true), <Code2 className="w-3 h-3" />, "Import SQL", "text-[var(--text-primary)]", "hidden xl:inline")}
-            {actionButton(() => setTableWizardOpen(true), <Plus className="w-3 h-3" />, "New Table", "text-[var(--text-primary)]", "hidden xl:inline")}
-            {actionButton(toggleHistorySidebar, <History className="w-3 h-3" />, "History", "text-[var(--accent-blue)]", "hidden lg:inline")}
-            {actionButton(toggleAIPanel, <Sparkles className="w-3 h-3" />, "AI Assistant", "text-[var(--accent-purple)]", "hidden lg:inline")}
+            {actionButton(() => setDeployModalOpen(true), "play", "Deploy", "hidden xl:inline")}
+            {actionButton(() => setSqlImportOpen(true), "terminal", "Import SQL", "hidden xl:inline")}
+            {actionButton(() => setTableWizardOpen(true), "plus", "New Table", "hidden xl:inline")}
+            {actionButton(toggleHistorySidebar, "clock", "History", "hidden lg:inline")}
+            {actionButton(toggleAIPanel, "sparkles", "AI Assistant", "hidden lg:inline")}
 
             <button
               onClick={() => setSettingsOpen(true)}
-              className="flex items-center space-x-1 bg-transparent hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-colors"
+              aria-label="Settings"
+              className="flex items-center space-x-1.5 bg-transparent hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-colors"
             >
-              <Settings className="w-3 h-3" />
+              <Icon name="sliders" size={16} />
               <span className="hidden lg:inline">Settings</span>
             </button>
 
             <button
               onClick={handleDisconnect}
-              className="flex items-center space-x-1 bg-transparent hover:bg-[var(--accent-red)]/10 text-[var(--text-muted)] hover:text-[var(--accent-red)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-colors"
+              aria-label="Disconnect"
+              className="flex items-center space-x-1.5 bg-transparent hover:bg-[var(--accent-red)]/10 text-[var(--text-muted)] hover:text-[var(--accent-red)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-colors"
             >
-              <LogOut className="w-3 h-3" />
+              <Icon name="x" size={16} />
               <span className="hidden md:inline">Disconnect</span>
             </button>
           </>
@@ -127,9 +132,10 @@ export function Header() {
         {!isConnected && (
           <button
             onClick={() => setSettingsOpen(true)}
-            className="flex items-center space-x-1 bg-transparent hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-colors"
+            aria-label="Settings"
+            className="flex items-center space-x-1.5 bg-transparent hover:bg-[var(--bg-hover)] text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-mono uppercase tracking-wider py-1.5 px-3 rounded-sm transition-colors"
           >
-            <Settings className="w-3 h-3" />
+            <Icon name="sliders" size={16} />
             <span className="hidden lg:inline">Settings</span>
           </button>
         )}

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Editor from "@monaco-editor/react";
-import { Play, Server, X } from "lucide-react";
+import { Icon } from "../ui/Icon";
 
 import { useAppStore } from "../../store/appStore";
 import { generateSchemaSql } from "../../lib/sql/generateSql";
@@ -40,14 +40,14 @@ export function DeployModal() {
         <div className="glass-panel w-full max-w-4xl flex flex-col rounded-xl shadow-2xl border-[var(--surface-border)] h-[80vh]">
           <div className="flex items-center justify-between p-4 border-b border-[var(--surface-border)] bg-[var(--bg-elevated)] rounded-t-xl">
             <div className="flex items-center space-x-2">
-              <Server className="w-5 h-5 text-[var(--accent-blue)]" />
+              <Icon name="play" size={20} className="text-[var(--accent-blue)]" />
               <h2 className="text-lg font-bold text-[var(--text-primary)]">Review & Deploy Schema</h2>
             </div>
             <button
               onClick={() => setDeployModalOpen(false)}
               className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
             >
-              <X className="w-5 h-5" />
+              <Icon name="x" size={18} />
             </button>
           </div>
 
@@ -84,7 +84,7 @@ export function DeployModal() {
                 disabled={isDeploying}
                 className="flex items-center space-x-2 px-4 py-2 text-sm font-medium bg-[var(--accent-green)] hover:brightness-110 text-white rounded transition-all disabled:opacity-50"
               >
-                <Play className="w-4 h-4" />
+                <Icon name="play" size={16} />
                 <span>{isDeploying ? "Deploying..." : "Submit / Deploy"}</span>
               </button>
             </div>

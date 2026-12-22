@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { toast } from "sonner";
-import { AlertCircle, CheckCircle2, Loader2, Settings, X } from "lucide-react";
+import { Icon, Spinner } from "../ui/Icon";
 
 import { useAppStore } from "../../store/appStore";
 import { useAIAgentStore } from "../../store/aiAgentStore";
@@ -58,11 +58,11 @@ export function SettingsModal() {
         <div className="glass-panel w-full max-w-2xl p-0 flex flex-col rounded-xl shadow-2xl border-[var(--surface-border)] max-h-[85vh]">
           <div className="flex items-center justify-between p-6 border-b border-[var(--surface-border)]">
             <div className="flex items-center space-x-2">
-              <Settings className="w-5 h-5 text-[var(--text-muted)]" />
+              <Icon name="sliders" size={20} className="text-[var(--text-muted)]" />
               <h2 className="text-lg font-bold text-[var(--text-primary)]">AI Provider & Settings</h2>
             </div>
             <button onClick={() => setSettingsOpen(false)} className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors">
-              <X className="w-5 h-5" />
+              <Icon name="x" size={18} />
             </button>
           </div>
 
@@ -118,9 +118,9 @@ export function SettingsModal() {
                     className="w-full py-2 text-sm font-medium flex items-center justify-center space-x-2 bg-[var(--bg-elevated)] border border-[var(--surface-border)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] rounded transition-colors disabled:opacity-50"
                   >
                     {isTestingConnection ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Spinner size={16} />
                     ) : (
-                      <CheckCircle2 className="w-4 h-4 text-[var(--accent-green)]" />
+                      <Icon name="check" size={16} className="text-[var(--accent-green)]" />
                     )}
                     <span>Test Connection</span>
                   </button>
@@ -134,9 +134,9 @@ export function SettingsModal() {
                       }`}
                     >
                       {connectionStatus.status === "success" ? (
-                        <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+                        <Icon name="check" size={16} />
                       ) : (
-                        <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                        <Icon name="alert" size={16} />
                       )}
                       <div>
                         <div className="font-bold">

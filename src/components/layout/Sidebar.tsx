@@ -1,4 +1,4 @@
-import { Key, AlignLeft, Table } from "lucide-react";
+import { Icon } from "../ui/Icon";
 
 import { useAppStore } from "../../store/appStore";
 
@@ -32,17 +32,17 @@ export function Sidebar() {
               className="flex items-center space-x-2 px-2 py-1.5 rounded hover:bg-[var(--bg-hover)] cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
               title={`Focus ${t.name} on canvas`}
             >
-              <Table className="w-4 h-4 text-[var(--accent-blue)]" />
+              <Icon name="table" size={16} className="text-[var(--accent-blue)]" />
               <span className="text-sm font-medium truncate">{t.name}</span>
             </div>
             <div className="pl-6 pr-2 py-1 hidden group-hover:block space-y-1">
               {t.columns.slice(0, 5).map((col) => (
                 <div key={col.name} className="flex items-center justify-between text-[10px] font-mono text-[var(--text-muted)]">
                   <div className="flex items-center space-x-1 truncate">
-                    {col.isPrimaryKey ? (
-                      <Key className="w-3 h-3 text-[var(--accent-yellow)] flex-shrink-0" />
-                    ) : (
-                      <AlignLeft className="w-3 h-3 opacity-50 flex-shrink-0" />
+                    {col.isPrimaryKey && (
+                      <span className="text-[8px] font-bold px-1 py-0.5 rounded bg-[var(--accent-yellow)]/15 text-[var(--accent-yellow)] leading-none">
+                        PK
+                      </span>
                     )}
                     <span className="truncate">{col.name}</span>
                   </div>

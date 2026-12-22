@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Editor from "@monaco-editor/react";
 import { toast } from "sonner";
-import { Clock, History, RotateCcw, X } from "lucide-react";
+import { Icon } from "../ui/Icon";
 
 import { useAppStore } from "../../store/appStore";
 import { useResolvedTheme } from "../../hooks/useResolvedTheme";
@@ -44,21 +44,21 @@ export function HistorySidebar() {
         >
           <div className="flex items-center justify-between p-4 border-b border-[var(--surface-border)]">
             <div className="flex items-center space-x-2 text-[var(--accent-blue)]">
-              <History className="w-5 h-5" />
+              <Icon name="clock" size={20} />
               <h2 className="font-bold">Version History</h2>
             </div>
             <button
               onClick={toggleHistorySidebar}
               className="p-1 hover:bg-[var(--bg-hover)] rounded text-[var(--text-muted)] transition-colors"
             >
-              <X className="w-5 h-5" />
+              <Icon name="x" size={18} />
             </button>
           </div>
 
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
             {history.length === 0 ? (
               <div className="text-center text-[var(--text-muted)] py-8 text-sm">
-                <Clock className="w-8 h-8 mx-auto mb-3 opacity-50" />
+                <Icon name="clock" size={28} className="mx-auto mb-3 opacity-50" />
                 <p>No history available.</p>
                 <p className="mt-1 text-xs">Changes to tables will appear here.</p>
               </div>
@@ -96,7 +96,6 @@ export function HistorySidebar() {
                         }}
                         className="w-full flex items-center justify-center space-x-2 bg-[var(--accent-blue)]/10 hover:bg-[var(--accent-blue)]/20 text-[var(--accent-blue)] border border-[var(--accent-blue)]/30 rounded py-1.5 text-xs font-medium transition-colors"
                       >
-                        <RotateCcw className="w-3 h-3" />
                         <span>Revert to this version</span>
                       </button>
                     </motion.div>
@@ -114,7 +113,7 @@ export function HistorySidebar() {
           <div className="glass-panel w-full max-w-6xl p-0 flex flex-col rounded-xl shadow-2xl border-[var(--surface-border)] h-[85vh]">
             <div className="flex items-center justify-between p-4 border-b border-[var(--surface-border)] bg-[var(--bg-elevated)] rounded-t-xl">
               <div className="flex items-center space-x-2">
-                <History className="w-5 h-5 text-[var(--accent-blue)]" />
+                <Icon name="clock" size={20} className="text-[var(--accent-blue)]" />
                 <h2 className="text-lg font-bold text-[var(--text-primary)]">Version Diff</h2>
                 <span className="text-sm text-[var(--text-muted)] ml-2 hidden lg:inline">
                   "{selectedItem.description}"
@@ -124,7 +123,7 @@ export function HistorySidebar() {
                 onClick={() => setSelectedVersion(null)}
                 className="p-1 hover:bg-[var(--bg-hover)] rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors"
               >
-                <X className="w-5 h-5" />
+                <Icon name="x" size={18} />
               </button>
             </div>
 
@@ -136,7 +135,6 @@ export function HistorySidebar() {
                     onClick={() => handleRevert(selectedItem.id)}
                     className="flex items-center space-x-1 text-[var(--accent-blue)] bg-[var(--accent-blue)]/10 hover:bg-[var(--accent-blue)]/20 px-2 py-1 rounded text-xs transition-colors"
                   >
-                    <RotateCcw className="w-3 h-3" />
                     <span>Revert</span>
                   </button>
                 </div>

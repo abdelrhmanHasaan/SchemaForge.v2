@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { Icon } from "./Icon";
 
 const TYPES_GROUPS = [
   {
@@ -104,7 +104,7 @@ export function TypeSelector({ value, onChange }: { value: string, onChange: (v:
         onClick={() => setIsOpen(!isOpen)}
       >
         <span>{value}</span>
-        <ChevronDown className="w-3 h-3 text-[var(--text-muted)]" />
+        <Icon name="chevron-right" size={12} className="rotate-90 text-[var(--text-muted)]" />
       </div>
 
       {isOpen && createPortal(
@@ -120,9 +120,9 @@ export function TypeSelector({ value, onChange }: { value: string, onChange: (v:
                 onClick={(e) => toggleGroup(group.label, e)}
               >
                 {expandedGroups[group.label] ? (
-                  <ChevronDown className="w-3 h-3" />
+                  <Icon name="chevron-right" size={12} className="rotate-90" />
                 ) : (
-                  <ChevronRight className="w-3 h-3" />
+                  <Icon name="chevron-right" size={12} />
                 )}
                 <span>{group.label}</span>
               </div>
